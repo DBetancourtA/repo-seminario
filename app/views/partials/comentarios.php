@@ -5,7 +5,7 @@ $esDocente = $yo['rol'] === 'admin';
 $abiertos = array_values(array_filter($hilos, fn($h) => !$h['resuelto']));
 $resueltos = array_values(array_filter($hilos, fn($h) => $h['resuelto']));
 $esNuevo = fn($c) => (int)$c['user_id'] !== (int)$yo['id'] && ($visto === null || $c['created_at'] > $visto);
-$quien = fn($c) => $c['rol'] === 'admin' ? 'Docente' : e(explode(' ', $c['nombres'])[0] . ' ' . explode(' ', $c['apellidos'])[0]);
+$quien = fn($c) => ($c['rol'] === 'admin' ? 'Docente · ' : '') . e(explode(' ', $c['nombres'])[0] . ' ' . explode(' ', $c['apellidos'])[0]);
 $hidden = function () use ($p, $volver) {
     $h = csrf_field() . '<input type="hidden" name="proyecto_id" value="' . (int)$p['id'] . '">';
     foreach ($volver as $k => $v) {

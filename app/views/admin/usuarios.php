@@ -15,7 +15,10 @@ $base = array_filter(['q' => $f['q'], 'conv' => $f['conv'] ?: null, 'rol' => $f[
     <h1>Usuarios</h1>
     <p class="lead">Todas las cuentas de la plataforma. Desactivar impide el ingreso, pero conserva el proyecto y la bitácora.</p>
   </div>
-  <a class="btn" href="<?= e(url('admin/usuarios/exportar', array_filter($f))) ?>"><?= icon('download', 16) ?> Exportar CSV</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn" href="<?= e(url('admin/usuarios/exportar', array_filter($f))) ?>"><?= icon('download', 16) ?> Exportar CSV</a>
+    <a class="btn btn-primary" href="<?= e(url('admin/usuarios/nuevo')) ?>">+ Agregar docente</a>
+  </div>
 </div>
 
 <nav class="tabs" aria-label="Filtrar por estado">

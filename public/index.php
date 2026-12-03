@@ -52,6 +52,7 @@ $routes = [
     'admin/usuario/estado'  => ['admin', 'usuarioEstado'],
     'admin/usuario/convocatoria' => ['admin', 'usuarioConvocatoria'],
     'admin/usuarios/exportar' => ['admin', 'usuariosExportar'],
+    'admin/usuarios/nuevo'  => ['admin', 'usuarioNuevo'],
 ];
 
 $route = trim((string)($_GET['r'] ?? ''), '/');

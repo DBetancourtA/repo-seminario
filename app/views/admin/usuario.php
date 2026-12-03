@@ -62,7 +62,13 @@
       <div class="panel panel-pad" style="display:grid;gap:10px">
         <h2 style="font-size:15px">Contraseña</h2>
         <?php if ($esYo): ?><a class="btn" href="<?= e(url('cuenta/clave')) ?>"><?= icon('key', 16) ?> Cambiar mi contraseña</a>
-        <?php else: ?><p class="help">Los docentes cambian su contraseña desde el ícono de la llave.</p><?php endif; ?>
+        <?php else: ?>
+          <p class="help">Si tu compañero olvidó su contraseña, genera una temporal. Se muestra una sola vez.</p>
+          <form method="post" action="<?= e(url('admin/estudiante/clave')) ?>" data-confirm="¿Generar una contraseña temporal para <?= e($u['nombres']) ?>? La actual dejará de funcionar.">
+            <?= csrf_field() ?><input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
+            <button class="btn" type="submit"><?= icon('key', 16) ?> Restablecer contraseña</button>
+          </form>
+        <?php endif; ?>
       </div>
     <?php endif; ?>
 

@@ -707,9 +707,13 @@ function restablecerClave(): void
     if (!is_post()) {
         abort(405);
     }
-    $est = DB::one("SELECT * FROM users WHERE id = ? AND rol = 'estudiante'", [input_int('user_id')]);
+    $est = DB::one('SELECT * FROM users WHERE id = ?', [input_int('user_id')]);
     if (!$est) {
         abort(404);
+    }
+    if ((int)$est['id'] === (int)$admin['id']) {
+        flash('warn', 'Para tu propia cuenta usa «Cambiar mi contraseña».');
+        back();
     }
     $temporal = 'Clave-' . random_code(4) . '-' . random_int(1000, 9999);
     DB::run('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($temporal, PASSWORD_DEFAULT), $est['id']]);
@@ -886,6 +890,55 @@ function usuarioEstado(): void
         ? $u['nombres'] . ' puede volver a ingresar.'
         : $u['nombres'] . ' ya no puede ingresar. Sus datos, proyecto y bitácora se conservan.');
     redirect('admin/usuario', ['id' => $u['id']]);
+}
+
+/** Crea la cuenta de un docente (compañero) con acceso completo al panel. */
+function usuarioNuevo(): void
+{
+    $admin = Auth::requireRole('admin');
+    if (!is_post()) {
+        view('admin/usuario_nuevo', ['titulo' => 'Agregar docente']);
+        return;
+    }
+    $d = [
+        'nombres'   => input('nombres'),
+        'apellidos' => input('apellidos'),
+        'cedula'    => preg_replace('/\D/', '', input('cedula')),
+        'email'     => mb_strtolower(input('email')),
+        'telefono'  => input('telefono'),
+    ];
+    $err = [];
+    if (mb_strlen($d['nombres']) < 2)   $err['nombres'] = 'Obligatorio.';
+    if (mb_strlen($d['apellidos']) < 2) $err['apellidos'] = 'Obligatorio.';
+    if (strlen($d['cedula']) < 6) {
+        $err['cedula'] = 'Cédula no válida.';
+    } elseif (DB::value('SELECT id FROM users WHERE cedula = ?', [$d['cedula']])) {
+        $err['cedula'] = 'Ya existe una cuenta con esa cédula.';
+    }
+    if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
+        $err['email'] = 'Correo no válido.';
+    } elseif (DB::value('SELECT id FROM users WHERE email = ?', [$d['email']])) {
+        $err['email'] = 'Ya existe una cuenta con ese correo.';
+    }
+    if ($d['telefono'] !== '' && !preg_match('/^[0-9 +()-]{7,20}$/', $d['telefono'])) $err['telefono'] = 'Revisa el número.';
+    if ($err) {
+        set_errors($err);
+        keep_old($d);
+        redirect('admin/usuarios/nuevo');
+    }
+    $temporal = 'Clave-' . random_code(4) . '-' . random_int(1000, 9999);
+    DB::run(
+        "INSERT INTO users (rol, nombres, apellidos, cedula, email, telefono, password_hash) VALUES ('admin', ?, ?, ?, ?, ?, ?)",
+        [$d['nombres'], $d['apellidos'], $d['cedula'], $d['email'], $d['telefono'] ?: null, password_hash($temporal, PASSWORD_DEFAULT)]
+    );
+    $id = (int) DB::value('SELECT id FROM users WHERE email = ?', [$d['email']]);
+    $_SESSION['clave_temporal'] = [
+        'nombre' => $d['nombres'] . ' ' . $d['apellidos'],
+        'email'  => $d['email'],
+        'clave'  => $temporal,
+    ];
+    flash('ok', 'Cuenta de docente creada. Entrégale la contraseña temporal.');
+    redirect('admin/usuario', ['id' => $id]);
 }
 
 /** Pasa a un estudiante a otra convocatoria (si se inscribió con el código equivocado). */
