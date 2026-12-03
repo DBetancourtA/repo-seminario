@@ -260,6 +260,11 @@
   abrirAncla();
   window.addEventListener('hashchange', abrirAncla);
 
+  // Selects que aplican el filtro al cambiar (el botón queda como respaldo sin JS)
+  document.querySelectorAll('select[data-autosubmit]').forEach((sel) => {
+    sel.addEventListener('change', () => sel.form && sel.form.submit());
+  });
+
   // Confirmación para acciones destructivas
   document.querySelectorAll('form[data-confirm]').forEach((f) => {
     f.addEventListener('submit', (e) => {

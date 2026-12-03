@@ -309,6 +309,32 @@ function sesionGuardar(): void
     exit;
 }
 
+/** Órdenes disponibles para la lista de proyectos (la elección se recuerda en la sesión). */
+function ordenes_proyectos(): array
+{
+    $est = "FIELD(p.estado,'en_revision','observado','aprobado','tecnologias_definidas','en_desarrollo','registrado','finalizado','rechazado')";
+    return [
+        'estudiante'      => ['Estudiante (A–Z)', 'u.apellidos, u.nombres, p.id'],
+        'estudiante_desc' => ['Estudiante (Z–A)', 'u.apellidos DESC, u.nombres DESC, p.id DESC'],
+        'titulo'          => ['Título del proyecto (A–Z)', 'TRIM(p.titulo), p.id'],
+        'estado'          => ['Estado (pendientes primero)', "$est, u.apellidos, u.nombres, p.id"],
+        'actualizado'     => ['Actualizados recientemente', 'p.updated_at DESC, p.id DESC'],
+        'registro'        => ['Fecha de registro (primeros)', 'p.created_at, p.id'],
+        'avances_desc'    => ['Más avances registrados', 'avances DESC, u.apellidos, u.nombres, p.id'],
+        'avances_asc'     => ['Menos avances registrados', 'avances ASC, u.apellidos, u.nombres, p.id'],
+    ];
+}
+
+function orden_proyectos(): string
+{
+    $o = input('orden');
+    if (isset(ordenes_proyectos()[$o])) {
+        $_SESSION['orden_proyectos'] = $o;
+    }
+    $o = $_SESSION['orden_proyectos'] ?? 'estudiante';
+    return isset(ordenes_proyectos()[$o]) ? $o : 'estudiante';
+}
+
 function proyectos(): void
 {
     Auth::requireRole('admin');
@@ -333,7 +359,8 @@ function proyectos(): void
         $sql .= ' AND (p.titulo LIKE ? OR u.nombres LIKE ? OR u.apellidos LIKE ? OR u.cedula LIKE ?)';
         array_push($params, "%$q%", "%$q%", "%$q%", "%$q%");
     }
-    $sql .= " ORDER BY FIELD(p.estado,'en_revision','observado','aprobado','tecnologias_definidas','en_desarrollo','registrado','finalizado','rechazado'), p.updated_at DESC";
+    $orden = orden_proyectos();
+    $sql .= ' ORDER BY ' . ordenes_proyectos()[$orden][1];
     $rows = DB::all($sql, $params);
     $conteo = $conv ? array_column(DB::all('SELECT estado, COUNT(*) n FROM proyectos WHERE convocatoria_id = ? GROUP BY estado', [$conv['id']]), 'n', 'estado') : [];
     $conteoCambios = $conv ? (int) DB::value("SELECT COUNT(DISTINCT pc.proyecto_id) FROM proyecto_cambios pc JOIN proyectos p ON p.id = pc.proyecto_id WHERE p.convocatoria_id = ? AND pc.estado = 'pendiente'", [$conv['id']]) : 0;
@@ -347,6 +374,8 @@ function proyectos(): void
         'conteo' => $conteo,
         'conteoCambios' => $conteoCambios,
         'sinLeer' => $sinLeer,
+        'orden'   => $orden,
+        'ordenes' => ordenes_proyectos(),
     ]);
 }
 
@@ -398,7 +427,9 @@ function proyecto_vecinos(array $p): array
 {
     $f = input('f');
     $q = input('q');
-    $sql = 'SELECT p.id, u.nombres, u.apellidos FROM proyectos p JOIN users u ON u.id = p.user_id
+    $sql = 'SELECT p.id, u.nombres, u.apellidos,
+              (SELECT COUNT(*) FROM avances a WHERE a.proyecto_id = p.id) avances
+            FROM proyectos p JOIN users u ON u.id = p.user_id
             WHERE p.convocatoria_id = ? AND (p.id = ? OR (p.estado <> "rechazado"';
     $params = [$p['convocatoria_id'], $p['id']];
     $estados = ['registrado', 'en_revision', 'observado', 'aprobado', 'tecnologias_definidas', 'en_desarrollo', 'finalizado'];
@@ -414,7 +445,7 @@ function proyecto_vecinos(array $p): array
         $sql .= ' AND (p.titulo LIKE ? OR u.nombres LIKE ? OR u.apellidos LIKE ? OR u.cedula LIKE ?)';
         array_push($params, "%$q%", "%$q%", "%$q%", "%$q%");
     }
-    $sql .= ')) ORDER BY u.apellidos, u.nombres, p.id';
+    $sql .= ')) ORDER BY ' . ordenes_proyectos()[orden_proyectos()][1];
     $lista = DB::all($sql, $params);
     $ids = array_map('intval', array_column($lista, 'id'));
     $i = array_search((int)$p['id'], $ids, true);

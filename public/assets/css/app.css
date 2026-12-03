@@ -373,6 +373,12 @@ a.cell:hover { border-color: var(--ink); text-decoration: none; }
 .tabs .count { font: 12px var(--mono); color: var(--muted); margin-left: 4px; }
 .toolbar { display: flex; gap: var(--s3); align-items: center; margin-bottom: var(--s4); flex-wrap: wrap; }
 .toolbar .input, .toolbar .select { width: auto; min-width: 220px; }
+.sort-label { display: inline-flex; align-items: center; gap: var(--s2); }
+.sort-label .select { min-width: 0; }
+th.sortable a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+th.sortable a:hover { color: var(--accent); }
+th.sortable[aria-sort="ascending"] a, th.sortable[aria-sort="descending"] a { color: var(--accent); }
+.sort-ind { font-family: var(--mono, monospace); font-size: .85em; min-width: .8em; }
 
 /* ---------- Tablero ---------- */
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
@@ -575,6 +581,8 @@ a.cell:hover { border-color: var(--ink); text-decoration: none; }
   .change-head .when { margin-left: 0; width: 100%; }
   .objective-item { grid-template-columns: 22px 1fr 36px; }
   .toolbar .input, .toolbar .select { min-width: 0; width: 100%; }
+  .sort-label { width: 100%; }
+  .sort-label .select { flex: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

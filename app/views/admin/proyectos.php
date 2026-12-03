@@ -28,7 +28,12 @@ $total = array_sum($conteo);
       <?php foreach ($convs as $c): ?><option value="<?= (int)$c['id'] ?>"<?= (int)$c['id'] === (int)($conv['id'] ?? 0) ? ' selected' : '' ?>><?= e($c['nombre'] . ' · ' . $c['periodo']) ?></option><?php endforeach; ?>
     </select>
   <?php endif; ?>
-  <button class="btn" type="submit">Buscar</button>
+  <label class="sort-label" for="orden"><span class="small muted">Ordenar por</span>
+    <select class="select" id="orden" name="orden" data-autosubmit>
+      <?php foreach ($ordenes as $k => [$l]): ?><option value="<?= e($k) ?>"<?= $orden === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
+    </select>
+  </label>
+  <button class="btn" type="submit">Aplicar</button>
 </form>
 
 <?php if (!$rows): ?>
@@ -36,7 +41,24 @@ $total = array_sum($conteo);
 <?php else: ?>
 <div class="table-wrap">
   <table class="table">
-    <thead><tr><th scope="col">Proyecto</th><th scope="col">Estudiante</th><th scope="col">Estado</th><th scope="col" class="num">Avances</th><th scope="col">Actualizado</th></tr></thead>
+    <?php
+    // Encabezados que ordenan al hacer clic; un segundo clic invierte el orden cuando aplica.
+    $th = function (string $label, string $asc, ?string $desc = null, string $cls = '') use ($orden, $estado, $q) {
+        $activo = $orden === $asc || $orden === $desc;
+        $sig = ($orden === $asc && $desc) ? $desc : $asc;
+        $dir = ['estudiante' => '↑', 'estudiante_desc' => '↓', 'titulo' => '↑', 'estado' => '↑', 'actualizado' => '↓', 'avances_desc' => '↓', 'avances_asc' => '↑'];
+        $flecha = $activo ? ($dir[$orden] ?? '') : '';
+        $aria = $activo ? ($flecha === '↓' ? 'descending' : 'ascending') : 'none';
+        echo '<th scope="col" class="' . e(trim("sortable $cls")) . '" aria-sort="' . $aria . '"><a href="' . e(url('admin/proyectos', array_filter(['estado' => $estado, 'q' => $q, 'orden' => $sig]))) . '">' . e($label) . '<span class="sort-ind" aria-hidden="true">' . $flecha . '</span></a></th>';
+    };
+    ?>
+    <thead><tr><?php
+      $th('Proyecto', 'titulo');
+      $th('Estudiante', 'estudiante', 'estudiante_desc');
+      $th('Estado', 'estado');
+      $th('Avances', 'avances_desc', 'avances_asc', 'num');
+      $th('Actualizado', 'actualizado');
+    ?></tr></thead>
     <tbody>
       <?php foreach ($rows as $r): ?>
         <tr>
