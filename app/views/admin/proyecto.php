@@ -18,22 +18,24 @@ $sesionesSel = $weeks[$semanaSel] ?? [];
   <div>
     <?php if ($comDisp) partial('comentarios', ['p' => $p, 'hilos' => $hilos, 'visto' => $visto, 'volver' => $volver]); ?>
 
-    <section class="section" aria-labelledby="h-ficha">
-      <div class="section-head"><h2 id="h-ficha">Propuesta</h2></div>
+    <section class="section">
+      <?php fold_open('d-propuesta', 'Propuesta', count($objetivos) . ' objetivo' . (count($objetivos) === 1 ? '' : 's') . ' · ' . count($tecs) . ' tecnología' . (count($tecs) === 1 ? '' : 's'), false); ?>
       <?php partial('ficha', compact('p', 'objetivos', 'capturas', 'tecs')); ?>
+      <?php fold_close(); ?>
     </section>
 
     <?php if ($cambios): ?>
-    <section class="section" aria-labelledby="h-cambios" id="cambios">
-      <div class="section-head"><h2 id="h-cambios">Registro de cambios</h2><span class="meta"><?= count($cambios) ?></span></div>
+    <section class="section">
+      <?php fold_open('d-cambios', 'Registro de cambios', count($cambios) . ' cambio' . (count($cambios) === 1 ? '' : 's'), false, false, 'cambios'); ?>
       <?php partial('cambios', ['cambios' => $cambios]); ?>
+      <?php fold_close(); ?>
     </section>
     <?php endif; ?>
 
     <?php if ($entLista) partial('entregables_admin', ['lista' => $entLista, 'entregas' => $entregas, 'conv' => $conv]); ?>
 
-    <section class="section" aria-labelledby="h-bit" id="bitacora">
-      <div class="section-head"><h2 id="h-bit">Bitácora</h2><span class="meta"><?= count($avances) ?> clases registradas</span></div>
+    <section class="section">
+      <?php fold_open('d-bitacora', 'Bitácora', count($avances) . ' clases registradas · semana ' . $semanaSel, true, isset($_GET['semana']), 'bitacora'); ?>
       <nav class="week-nav" aria-label="Semanas" style="margin-bottom:16px">
         <?php foreach ($weeks as $w => $ss): $has = $disp[$w]['hechas'] > 0; ?>
           <a class="<?= $has ? 'has' : '' ?>" href="<?= e(url('admin/proyecto', ['id' => $p['id'], 'semana' => $w])) ?>#bitacora"<?= $w === $semanaSel ? ' aria-current="true"' : '' ?> title="Semana <?= $w ?>: <?= $disp[$w]['hechas'] ?>/<?= $disp[$w]['total'] ?>"><?= sprintf('%02d', $w) ?></a>
@@ -48,6 +50,7 @@ $sesionesSel = $weeks[$semanaSel] ?? [];
         </div>
         <?php partial('bitacora', ['sesiones' => $sesionesSel, 'avances' => $avances, 'conv' => $conv, 'admin' => true]); ?>
       <?php endif; ?>
+      <?php fold_close(); ?>
     </section>
   </div>
 
@@ -111,8 +114,9 @@ $sesionesSel = $weeks[$semanaSel] ?? [];
     <?php endif; ?>
 
     <div>
-      <div class="section-head"><h2>Historial</h2></div>
+      <?php fold_open('d-historial', 'Historial', count($historial) . ' evento' . (count($historial) === 1 ? '' : 's'), false); ?>
       <?php partial('historial', ['historial' => $historial]); ?>
+      <?php fold_close(); ?>
     </div>
   </aside>
 </div>

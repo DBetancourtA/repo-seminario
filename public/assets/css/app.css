@@ -645,3 +645,32 @@ a.cell:hover { border-color: var(--ink); text-decoration: none; }
   .comment-new-top { grid-template-columns: 1fr; }
   .flow-nav .btn span { max-width: 90px; }
 }
+
+/* ---------- Secciones plegables ---------- */
+.fold > .fold-head { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--ink); cursor: pointer; user-select: none; }
+.fold > .fold-head::-webkit-details-marker { display: none; }
+.fold-title { display: flex; align-items: center; gap: var(--s2); }
+.fold-title h2 { font-size: 16px; }
+.fold-title .icon { transition: transform .2s var(--ease); color: var(--muted); }
+.fold[open] > .fold-head .fold-title .icon { transform: rotate(90deg); }
+.fold > .fold-head:hover .fold-title .icon { color: var(--ink); }
+.fold > .fold-head .meta { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.fold:not([open]) > .fold-head { border-bottom-color: var(--line-strong); }
+.fold-body { padding-top: var(--s4); }
+.section:has(> .fold) { margin-top: var(--s5); }
+.review .fold { margin-top: 0; }
+
+/* Conversaciones plegables */
+details.thread { padding: 0; gap: 0; }
+details.thread > .thread-head { list-style: none; cursor: pointer; padding: var(--s3) var(--s4); display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+details.thread > .thread-head::-webkit-details-marker { display: none; }
+details.thread > .thread-head:hover { background: var(--row-hover); }
+.thread-preview { flex: 1 1 260px; min-width: 0; font-size: 14px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.thread[open] .thread-preview { display: none; }
+.thread-count { margin-left: auto; white-space: nowrap; }
+.thread-body { display: grid; gap: var(--s2); padding: 0 var(--s4) var(--s3); }
+
+.new-wrap { margin-bottom: var(--s3); }
+.new-wrap > summary { list-style: none; width: max-content; margin-bottom: var(--s3); }
+.new-wrap > summary::-webkit-details-marker { display: none; }
+.new-wrap[open] > summary { display: none; }

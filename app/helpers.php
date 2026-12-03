@@ -305,3 +305,21 @@ function valid_url(string $u): bool
 {
     return $u === '' || (filter_var($u, FILTER_VALIDATE_URL) && preg_match('#^https?://#i', $u));
 }
+
+
+/**
+ * Sección plegable. $abierta: estado por defecto; $forzar: se abre siempre (hay novedades).
+ * El navegador recuerda el último estado elegido por el usuario (clave $clave).
+ */
+function fold_open(string $clave, string $titulo, string $meta = '', bool $abierta = false, bool $forzar = false, string $id = ''): void
+{
+    echo '<details class="fold" data-fold="' . e($clave) . '"' . ($abierta || $forzar ? ' open' : '')
+        . ($forzar ? ' data-force="1"' : '') . ($id !== '' ? ' id="' . e($id) . '"' : '') . '>'
+        . '<summary class="fold-head"><span class="fold-title">' . icon('arrow', 16) . '<h2>' . e($titulo) . '</h2></span>'
+        . ($meta !== '' ? '<span class="meta">' . $meta . '</span>' : '') . '</summary><div class="fold-body">';
+}
+
+function fold_close(): void
+{
+    echo '</div></details>';
+}

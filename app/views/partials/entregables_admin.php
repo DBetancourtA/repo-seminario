@@ -1,7 +1,10 @@
 <?php /** @var array $lista @var array $entregas @var array $conv */ ?>
-<section class="section" aria-labelledby="h-ent" id="entregables">
-  <div class="section-head"><h2 id="h-ent">Entregables</h2>
-    <span class="meta"><?= count(array_filter($entregas, fn($x) => $x['estado'] === 'aprobado')) ?> de <?= count($lista) ?> aprobados</span></div>
+<?php
+$aprob = count(array_filter($entregas, fn($x) => $x['estado'] === 'aprobado'));
+$porRev = count(array_filter($entregas, fn($x) => $x['estado'] === 'entregado'));
+?>
+<section class="section">
+  <?php fold_open('d-entregables', 'Entregables', $aprob . ' de ' . count($lista) . ' aprobados' . ($porRev ? ' · <span class="badge badge-accent">' . $porRev . ' por revisar</span>' : ''), false, $porRev > 0, 'entregables'); ?>
   <div class="deliverables">
   <?php foreach ($lista as $ent):
     $en = $entregas[(int)$ent['id']] ?? null;
@@ -44,4 +47,5 @@
     </article>
   <?php endforeach; ?>
   </div>
+  <?php fold_close(); ?>
 </section>

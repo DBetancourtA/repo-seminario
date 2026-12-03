@@ -232,6 +232,34 @@
     t.addEventListener('input', () => { t.rows = Math.min(6, Math.max(1, t.value.split('\n').length)); });
   });
 
+  // Secciones plegables: recuerda lo que el usuario abrió o cerró
+  document.querySelectorAll('details.fold[data-fold]').forEach((d) => {
+    const key = 'fold:' + d.dataset.fold;
+    if (!d.dataset.force) {
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved === '1') d.open = true;
+        if (saved === '0') d.open = false;
+      } catch (_) { /* sin almacenamiento */ }
+    }
+    d.addEventListener('toggle', () => {
+      try { localStorage.setItem(key, d.open ? '1' : '0'); } catch (_) { /* sin almacenamiento */ }
+    });
+  });
+
+  // Si se llega con un #ancla (p. ej. tras responder), abre lo que la contiene
+  const abrirAncla = () => {
+    if (!location.hash) return;
+    let el = null;
+    try { el = document.querySelector(location.hash); } catch (_) { return; }
+    if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+    el.scrollIntoView({ block: 'start' });
+  };
+  abrirAncla();
+  window.addEventListener('hashchange', abrirAncla);
+
   // Confirmación para acciones destructivas
   document.querySelectorAll('form[data-confirm]').forEach((f) => {
     f.addEventListener('submit', (e) => {

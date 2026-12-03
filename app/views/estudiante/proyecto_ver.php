@@ -21,9 +21,10 @@
 <?php endif; ?>
 
 <div class="grid-2">
-  <section aria-labelledby="ficha">
-    <div class="section-head"><h2 id="ficha">Ficha</h2></div>
+  <section>
+    <?php fold_open('e-ficha', 'Ficha del proyecto', '', true); ?>
     <?php partial('ficha', compact('p', 'objetivos', 'capturas', 'tecs')); ?>
+    <?php fold_close(); ?>
 
     <?php if (Cambios::repoEditable($p)): ?>
     <div class="section" id="repositorio">
@@ -43,14 +44,16 @@
 
     <?php if ($cambios): ?>
     <div class="section">
-      <div class="section-head"><h2>Registro de cambios</h2><span class="meta"><?= count($cambios) ?></span></div>
+      <?php fold_open('e-cambios', 'Registro de cambios', count($cambios) . ' cambio' . (count($cambios) === 1 ? '' : 's'), false); ?>
       <?php partial('cambios', ['cambios' => $cambios]); ?>
+      <?php fold_close(); ?>
     </div>
     <?php endif; ?>
   </section>
   <aside aria-labelledby="hist">
-    <div class="section-head"><h2 id="hist">Historial</h2></div>
+    <?php fold_open('e-historial', 'Historial', count($historial) . ' evento' . (count($historial) === 1 ? '' : 's'), true); ?>
     <?php partial('historial', ['historial' => $historial]); ?>
+    <?php fold_close(); ?>
   </aside>
 </div>
 
