@@ -19,7 +19,7 @@ $admin = $admin ?? false;
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
           <p><?php
             if (!Calendar::isOpen($conv, $s)) echo 'Aún no inicia.';
-            elseif (Calendar::isLate($conv, $s)) echo 'Sin registro. El plazo venció.';
+            elseif (Calendar::isLate($conv, $s)) echo 'Actividad atrasada: aún no se registra. Todavía puede registrarse.';
             else echo 'Pendiente de registrar.';
           ?></p>
           <?php if (!empty($editLink) && Calendar::isOpen($conv, $s)): ?>
@@ -28,7 +28,7 @@ $admin = $admin ?? false;
         </div>
       <?php else: ?>
         <div class="log-meta">
-          <span class="badge <?= $a['tardio'] ? 'badge-warn' : 'badge-ok' ?>"><?= $a['tardio'] ? 'Tardío' : 'A tiempo' ?></span>
+          <span class="badge <?= $a['tardio'] ? 'badge-warn' : 'badge-ok' ?>"><?= $a['tardio'] ? 'Actividad atrasada' : 'A tiempo' ?></span>
           <span><?= e(tipo_label($a['tipo'])) ?></span>
           <span>· <?= e(fecha_hora($a['created_at'])) ?></span>
           <?php if ($a['enlace']): ?><a class="mono" href="<?= e($a['enlace']) ?>" target="_blank" rel="noopener"><?= icon('link', 14) ?> enlace</a><?php endif; ?>

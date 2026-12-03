@@ -53,3 +53,5 @@
     <?php partial('historial', ['historial' => $historial]); ?>
   </aside>
 </div>
+
+<?php if (!empty($comDisp) && !empty($p['id'])) partial('comentarios', ['p' => $p, 'hilos' => $hilos, 'visto' => $visto, 'volver' => $volver]); ?>

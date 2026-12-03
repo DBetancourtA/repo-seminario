@@ -84,7 +84,7 @@ $nombresDias = [1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', 6 =
       </div>
     </div>
     <?= field_error('hora') ?>
-    <p class="help" id="vent-help">Horas después del fin de la clase. Lo que se registre después queda marcado como «tardío», no se bloquea.</p>
+    <p class="help" id="vent-help">Horas después del fin de la clase. Lo que se registre después queda marcado como «actividad atrasada», no se bloquea.</p>
     <div class="field" style="max-width:320px">
       <label for="semana_congelamiento">Congelar la ficha desde la semana</label>
       <input class="input" id="semana_congelamiento" name="semana_congelamiento" type="number" min="0" max="30" value="<?= e($v('semana_congelamiento', 3)) ?>" aria-describedby="cong-help"<?= invalid('semana_congelamiento') ?>>

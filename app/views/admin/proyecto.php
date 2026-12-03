@@ -12,11 +12,13 @@ $sesionesSel = $weeks[$semanaSel] ?? [];
   <a class="btn" href="<?= e(url('admin/proyecto/editar', ['id' => $p['id']])) ?>"><?= icon('edit', 16) ?> Editar ficha</a>
 </div>
 
-<?php partial('workflow', ['p' => $p, 'conv' => $conv, 'actual' => Calendar::currentWeek((int)$conv['id']), 'compact' => true]); ?>
+<?php partial('workflow', ['p' => $p, 'conv' => $conv, 'actual' => Calendar::currentWeek((int)$conv['id']), 'compact' => true, 'nav' => $nav]); ?>
 
 <div class="grid-2">
   <div>
-    <section aria-labelledby="h-ficha">
+    <?php if ($comDisp) partial('comentarios', ['p' => $p, 'hilos' => $hilos, 'visto' => $visto, 'volver' => $volver]); ?>
+
+    <section class="section" aria-labelledby="h-ficha">
       <div class="section-head"><h2 id="h-ficha">Propuesta</h2></div>
       <?php partial('ficha', compact('p', 'objetivos', 'capturas', 'tecs')); ?>
     </section>

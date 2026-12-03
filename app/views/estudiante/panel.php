@@ -24,6 +24,9 @@ foreach ($tecs as $t) { $porCat[$t['categoria']][] = $t; }
   </div>
 </div>
 
+<?php if (!empty($comNuevos)): ?>
+  <div class="note note-accent" style="margin-bottom:16px"><strong><?= $comNuevos ?> comentario<?= $comNuevos === 1 ? '' : 's' ?> nuevo<?= $comNuevos === 1 ? '' : 's' ?> en tu proyecto</strong>Tu docente te escribió. <a href="<?= e(url('proyecto')) ?>#comentarios">Ver y responder</a></div>
+<?php endif; ?>
 <?php partial('workflow', ['p' => $p, 'conv' => $conv, 'actual' => $actual]); ?>
 
 <section class="section" style="margin-top:0" aria-labelledby="bitacora">

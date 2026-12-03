@@ -98,6 +98,16 @@ $maxEstado = max(1, ...array_values($porEstado ?: [0]));
       </ul>
       <?php endif; ?>
     </div>
+    <?php if ($mensajes): ?>
+    <div>
+      <div class="section-head"><h2>Mensajes de estudiantes</h2><span class="meta"><?= count($mensajes) ?></span></div>
+      <ul class="alert-list">
+        <?php foreach ($mensajes as $r): ?>
+          <li><a href="<?= e(url('admin/proyecto', ['id' => $r['id']])) ?>#comentarios"><?= e($r['apellidos'] . ', ' . explode(' ', $r['nombres'])[0]) ?></a><span class="badge badge-warn"><?= (int)$r['n'] ?> nuevo<?= $r['n'] > 1 ? 's' : '' ?></span></li>
+        <?php endforeach; ?>
+      </ul>
+    </div>
+    <?php endif; ?>
     <?php if ($solicitudes): ?>
     <div>
       <div class="section-head"><h2>Solicitudes de cambio</h2><span class="meta"><?= count($solicitudes) ?></span></div>

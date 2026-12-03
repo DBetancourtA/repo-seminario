@@ -12,6 +12,17 @@ $sub = [
 ];
 ?>
 <section class="flow" aria-labelledby="flow-title">
+  <?php if (!empty($nav)): $np = $nav['params']; ?>
+  <nav class="flow-nav" aria-label="Navegar entre proyectos">
+    <?php if ($nav['prev']): ?>
+      <a class="btn btn-sm" id="nav-prev" href="<?= e(url('admin/proyecto', ['id' => $nav['prev']['id']] + $np)) ?>"><?= icon('back', 14) ?> <span><?= e(($nav['nombre'])($nav['prev'])) ?></span></a>
+    <?php else: ?><span class="btn btn-sm" aria-disabled="true"><?= icon('back', 14) ?> Anterior</span><?php endif; ?>
+    <span class="flow-nav-pos mono"><?= $nav['pos'] ? $nav['pos'] . ' de ' . $nav['total'] : $nav['total'] . ' proyectos' ?><?= !empty($np['f']) ? ' · ' . e($np['f'] === 'cambios' ? 'cambios pendientes' : estado_label($np['f'])) : '' ?></span>
+    <?php if ($nav['next']): ?>
+      <a class="btn btn-sm" id="nav-next" href="<?= e(url('admin/proyecto', ['id' => $nav['next']['id']] + $np)) ?>"><span><?= e(($nav['nombre'])($nav['next'])) ?></span> <?= icon('arrow', 14) ?></a>
+    <?php else: ?><span class="btn btn-sm" aria-disabled="true">Siguiente <?= icon('arrow', 14) ?></span><?php endif; ?>
+  </nav>
+  <?php endif; ?>
   <div class="flow-head">
     <h2 id="flow-title">Estado del trabajo de titulación</h2>
     <?php if ($estado): ?>

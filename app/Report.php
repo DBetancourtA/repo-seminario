@@ -61,14 +61,33 @@ final class Report
         return hash('sha256', json_encode($rows, JSON_UNESCAPED_UNICODE));
     }
 
-    /** Comprueba si la semana ya permite generar reporte. */
+    /**
+     * El reporte se puede descargar desde que empieza la semana (su primera clase),
+     * aunque falten clases o haya actividades atrasadas: el PDF lo indica.
+     */
     public static function availability(array $sesiones, array $avances): array
     {
         $normales = array_filter($sesiones, fn($s) => $s['estado'] === 'normal');
         $hechas = array_filter($normales, fn($s) => isset($avances[(int)$s['id']]));
-        $ended = Calendar::weekEnded($sesiones);
-        $ok = count($hechas) > 0 && ($ended || count($hechas) === count($normales));
-        return ['ok' => $ok, 'hechas' => count($hechas), 'total' => count($normales), 'terminada' => $ended];
+        $atrasadas = array_filter($hechas, fn($s) => (int)$avances[(int)$s['id']]['tardio'] === 1);
+        $primera = $sesiones ? $sesiones[0]['fecha'] : null;
+        $empezo = $primera !== null && date('Y-m-d') >= $primera;
+        return [
+            'ok'        => $empezo,
+            'hechas'    => count($hechas),
+            'total'     => count($normales),
+            'atrasadas' => count($atrasadas),
+            'terminada' => Calendar::weekEnded($sesiones),
+        ];
+    }
+
+    /** Estado de una clase para el reporte y la interfaz. */
+    public static function estadoClase(array $conv, array $s, ?array $a): string
+    {
+        if ($s['estado'] === 'suspendida') return 'Clase suspendida';
+        if ($a) return $a['tardio'] ? 'Atrasada' : 'A tiempo';
+        if (Calendar::isOpen($conv, $s) && Calendar::isLate($conv, $s)) return 'Sin registro (atrasada)';
+        return 'Pendiente';
     }
 
     public static function build(array $p, int $semana): array
@@ -81,7 +100,7 @@ final class Report
         $avances = Repo::avances((int)$p['id']);
         $av = self::availability($sesiones, $avances);
         if (!$av['ok']) {
-            return ['error' => "El reporte de la semana {$semana} se habilita cuando registres todas las clases o cuando termine la semana ({$av['hechas']} de {$av['total']} registradas)."];
+            return ['error' => "El reporte de la semana {$semana} estará disponible desde su primera clase."];
         }
 
         // Código de verificación: se reutiliza si el contenido no cambió
@@ -141,7 +160,7 @@ final class Report
         // Resumen
         $pdf->SetFont('Helvetica', 'B', 11);
         $pdf->Cell(0, 7, t('Resumen de la semana'), 0, 1);
-        $w = [12, 44, 32, 30, 0];
+        $w = [12, 42, 28, 46, 0];
         $pdf->SetFont('Helvetica', '', 8);
         $pdf->SetTextColor(95, 93, 87);
         $pdf->SetDrawColor(222, 219, 210);
@@ -153,18 +172,26 @@ final class Report
         $pdf->SetFont('Helvetica', '', 9.5);
         foreach ($sesiones as $s) {
             $a = $avances[(int)$s['id']] ?? null;
-            if ($s['estado'] === 'suspendida') {
-                $estado = 'Clase suspendida';
-            } elseif (!$a) {
-                $estado = 'Sin registro';
-            } else {
-                $estado = $a['tardio'] ? 'Tardío' : 'A tiempo';
-            }
+            $estado = self::estadoClase($conv, $s, $a);
+            $atrasado = str_contains($estado, 'trasada');
+            $pdf->SetTextColor(...($atrasado ? [138, 90, 0] : [28, 27, 25]));
             $pdf->Cell($w[0], 7, (string)$s['numero'], 'B');
             $pdf->Cell($w[1], 7, t(fecha_larga($s['fecha'])), 'B');
             $pdf->Cell($w[2], 7, t($a ? tipo_label($a['tipo']) : '—'), 'B');
+            $pdf->SetFont('Helvetica', $atrasado ? 'B' : '', 9.5);
             $pdf->Cell($w[3], 7, t($estado), 'B');
+            $pdf->SetFont('Helvetica', '', 9.5);
             $pdf->Cell(0, 7, $a ? (string)count($a['capturas']) : '0', 'B', 1);
+            $pdf->SetTextColor(28, 27, 25);
+        }
+        $nAtr = count(array_filter($sesiones, fn($s) => str_contains(self::estadoClase($conv, $s, $avances[(int)$s['id']] ?? null), 'trasada')));
+        if ($nAtr > 0) {
+            $pdf->Ln(3);
+            $pdf->SetFillColor(246, 236, 216);
+            $pdf->SetTextColor(94, 62, 0);
+            $pdf->SetFont('Helvetica', 'B', 9.5);
+            $pdf->MultiCell(0, 6, t('Actividades atrasadas en esta semana: ' . $nAtr . '. Se registraron después del plazo o aún no se registran.'), 0, 'L', true);
+            $pdf->SetTextColor(28, 27, 25);
         }
         $pdf->Ln(6);
 
@@ -185,7 +212,7 @@ final class Report
             $pdf->Cell(0, 7, t('Clase ' . $s['numero'] . ' · ' . fecha_larga($s['fecha']) . ($s['tema'] ? ' · ' . $s['tema'] : '')), 0, 1);
             $pdf->SetFont('Helvetica', '', 8.5);
             $pdf->SetTextColor(95, 93, 87);
-            $pdf->Cell(0, 5, t(tipo_label($a['tipo']) . ' · registrado el ' . fecha_hora($a['created_at']) . ($a['tardio'] ? ' (tardío)' : '')), 0, 1);
+            $pdf->Cell(0, 5, t(tipo_label($a['tipo']) . ' · registrado el ' . fecha_hora($a['created_at']) . ($a['tardio'] ? ' · ACTIVIDAD ATRASADA' : '')), 0, 1);
             $pdf->Ln(1);
             $pdf->SetFont('Helvetica', '', 10);
             $pdf->SetTextColor(28, 27, 25);

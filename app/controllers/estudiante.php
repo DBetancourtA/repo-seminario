@@ -50,6 +50,7 @@ function panel(): void
         'avances'  => $avances,
         'actual'   => Calendar::currentWeek((int)$conv['id']),
         'tecs'     => $p ? Repo::tecnologias((int)$p['id']) : [],
+        'comNuevos'=> $p ? Comentarios::noLeidos((int)$p['id'], (int)$u['id']) : 0,
     ]);
 }
 
@@ -58,6 +59,11 @@ function proyecto(): void
     [$u, $conv, $p] = contexto_estudiante();
     $nuevo = $p && $p['estado'] === 'rechazado' && input('nuevo') === '1';
     $editable = !$p || $nuevo || ProjectState::editableByStudent($p['estado']);
+    $com = ['comDisp' => false, 'hilos' => [], 'visto' => null, 'volver' => []];
+    if ($p && !$nuevo && !is_post() && Comentarios::disponible()) {
+        $com = ['comDisp' => true, 'hilos' => Comentarios::hilos((int)$p['id']), 'visto' => Comentarios::vistoEn((int)$p['id'], (int)$u['id']), 'volver' => []];
+        Comentarios::marcarVisto((int)$p['id'], (int)$u['id']);
+    }
 
     if (!is_post()) {
         if (!$editable) {
@@ -73,7 +79,7 @@ function proyecto(): void
                 'cambios'   => Cambios::registro((int)$p['id']),
                 'puedeAjustar' => Cambios::estudiantePuede($p, $conv),
                 'congela'   => Calendar::freezeDate($conv),
-            ]);
+            ] + $com);
             return;
         }
         $base = $nuevo ? null : $p;
@@ -86,7 +92,7 @@ function proyecto(): void
             'objetivos' => $base ? array_column(Repo::objetivos((int)$base['id']), 'texto') : [],
             'capturas'  => $base ? Repo::capturas((int)$base['id']) : [],
             'historial' => $base ? Repo::historial((int)$base['id']) : [],
-        ]);
+        ] + $com);
         return;
     }
 
@@ -503,7 +509,11 @@ function avance(): void
     });
     array_map([Upload::class, 'delete'], $borrar);
 
-    flash('ok', 'Avance de la clase ' . $s['numero'] . ' guardado' . ($tardio && !$a ? ' (registrado fuera de plazo).' : '.'));
+    if ($tardio && !$a) {
+        flash('warn', 'Avance de la clase ' . $s['numero'] . ' guardado como actividad atrasada.');
+    } else {
+        flash('ok', 'Avance de la clase ' . $s['numero'] . ' guardado.');
+    }
     redirect('semana', ['n' => $s['semana']]);
 }
 

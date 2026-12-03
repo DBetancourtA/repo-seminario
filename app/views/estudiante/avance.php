@@ -10,14 +10,18 @@ $tipo = old('tipo', $a['tipo'] ?? 'codigo');
   </div>
   <div>
     <?php if ($a): ?>
-      <span class="badge <?= $a['tardio'] ? 'badge-warn' : 'badge-ok' ?>"><?= $a['tardio'] ? 'Registrado fuera de plazo' : 'Registrado a tiempo' ?></span>
+      <span class="badge <?= $a['tardio'] ? 'badge-warn' : 'badge-ok' ?>"><?= $a['tardio'] ? 'Actividad atrasada' : 'Registrada a tiempo' ?></span>
     <?php elseif ($tarde): ?>
-      <span class="badge badge-warn">Plazo vencido · quedará como tardío</span>
+      <span class="badge badge-warn">Actividad atrasada</span>
     <?php else: ?>
       <span class="badge badge-accent">Plazo hasta <?= e(fecha_corta($deadline->format('Y-m-d'))) ?>, <?= e($deadline->format('H:i')) ?></span>
     <?php endif; ?>
   </div>
 </div>
+
+<?php if (!$a && $tarde): ?>
+  <div class="note note-warn" style="margin-bottom:24px"><strong>Actividad atrasada</strong>El plazo para registrar esta clase venció el <?= e(fecha_larga($deadline->format('Y-m-d'))) ?> a las <?= e($deadline->format('H:i')) ?>. Todavía puedes registrarla y aparecerá en tu reporte semanal, pero quedará marcada como atrasada.</div>
+<?php endif; ?>
 
 <div class="grid-2">
 <form class="form" method="post" action="<?= e(url('avance', ['sesion' => $s['id']])) ?>" enctype="multipart/form-data" novalidate data-busy="Subiendo…">

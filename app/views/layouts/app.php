@@ -10,6 +10,18 @@ $active = function (string $key) use ($route): bool {
     return $key !== 'admin' && $key !== 'panel' && str_starts_with($route, $key);
 };
 if (in_array($route, ['avance', 'semana'], true)) { $activeKey = 'panel'; }
+$badges = [];
+if ($u && Comentarios::disponible()) {
+    if ($isAdmin) {
+        $n = count(Comentarios::noLeidosDocente((int)$u['id']));
+        if ($n) $badges['admin/proyectos'] = $n;
+    } else {
+        $cv = Repo::convocatoriaDe((int)$u['id']);
+        $pv = $cv ? Repo::proyectoDe((int)$u['id'], (int)$cv['id']) : null;
+        $n = $pv ? Comentarios::noLeidos((int)$pv['id'], (int)$u['id']) : 0;
+        if ($n) $badges['proyecto'] = $n;
+    }
+}
 if (in_array($route, ['admin/proyecto'], true)) { $activeKey = 'admin/proyectos'; }
 if (in_array($route, ['admin/convocatoria', 'admin/convocatoria/ver'], true)) { $activeKey = 'admin/convocatorias'; }
 if (in_array($route, ['admin/usuario'], true)) { $activeKey = 'admin/usuarios'; }
@@ -50,7 +62,7 @@ if (in_array($route, ['admin/usuario'], true)) { $activeKey = 'admin/usuarios'; 
     <nav class="nav" id="nav" aria-label="Principal">
       <?php foreach ($navItems as $key => $label):
         $isActive = isset($activeKey) ? $activeKey === $key : $active($key); ?>
-        <a href="<?= e(url($key)) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+        <a href="<?= e(url($key)) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>><?= e($label) ?><?php if (!empty($badges[$key])): ?> <span class="nav-badge" aria-label="<?= (int)$badges[$key] ?> nuevos"><?= (int)$badges[$key] ?></span><?php endif; ?></a>
       <?php endforeach; ?>
     </nav>
     <div class="user">

@@ -215,6 +215,23 @@
     });
   });
 
+  // Docente: ← y → para moverse entre proyectos
+  const navPrev = document.getElementById('nav-prev');
+  const navNext = document.getElementById('nav-next');
+  if (navPrev || navNext) {
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (e.key === 'ArrowLeft' && navPrev) window.location = navPrev.href;
+      if (e.key === 'ArrowRight' && navNext) window.location = navNext.href;
+    });
+  }
+
+  // Comentarios: la caja de respuesta crece al escribir
+  document.querySelectorAll('.reply textarea').forEach((t) => {
+    t.addEventListener('input', () => { t.rows = Math.min(6, Math.max(1, t.value.split('\n').length)); });
+  });
+
   // Confirmación para acciones destructivas
   document.querySelectorAll('form[data-confirm]').forEach((f) => {
     f.addEventListener('submit', (e) => {

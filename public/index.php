@@ -27,6 +27,8 @@ $routes = [
     'semana'                => ['estudiante', 'semana'],
     'entregables'           => ['estudiante', 'entregables'],
     'entrega'               => ['estudiante', 'entregar'],
+    'comentario'            => ['comun', 'comentarGuardar'],
+    'comentario/resolver'   => ['comun', 'comentarioResolver'],
 
     'admin'                 => ['admin', 'tablero'],
     'admin/convocatorias'   => ['admin', 'convocatorias'],

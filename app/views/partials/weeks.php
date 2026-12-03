@@ -31,9 +31,9 @@
         <?php foreach ($ss as $s):
             $a = $avances[(int)$s['id']] ?? null;
             if ($s['estado'] === 'suspendida') { $st = 'off'; $txt = 'Suspendida'; }
-            elseif ($a) { $st = $a['tardio'] ? 'late' : 'done'; $txt = $a['tardio'] ? 'Tardío' : 'Hecho'; }
+            elseif ($a) { $st = $a['tardio'] ? 'late' : 'done'; $txt = $a['tardio'] ? 'Atrasada' : 'Hecho'; }
             elseif (!Calendar::isOpen($conv, $s)) { $st = 'future'; $txt = ''; }
-            elseif (Calendar::isLate($conv, $s)) { $st = 'missing'; $txt = 'Falta'; }
+            elseif (Calendar::isLate($conv, $s)) { $st = 'missing'; $txt = 'Atrasada'; }
             else { $st = 'open'; $txt = 'Subir'; }
             $href = $cellLink($s, $st);
             $label = 'Clase ' . $s['numero'] . ', ' . fecha_larga($s['fecha']) . ($txt ? ': ' . $txt : ': aún no inicia');
@@ -54,8 +54,8 @@
 </table>
 <div class="legend" aria-hidden="true">
   <span><i class="l-done"></i>Registrada</span>
-  <span><i class="l-late"></i>Fuera de plazo</span>
+  <span><i class="l-late"></i>Entregada atrasada</span>
   <span><i class="l-open"></i>Pendiente de subir</span>
-  <span><i class="l-missing"></i>No registrada</span>
+  <span><i class="l-missing"></i>Atrasada sin registrar</span>
   <span><i class="l-off"></i>Suspendida</span>
 </div>

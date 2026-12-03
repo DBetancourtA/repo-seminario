@@ -60,13 +60,17 @@ Da permisos de escritura a `storage/` para el usuario del servidor web (`chown -
 2. Sigue el estado en la barra superior: Registro → Revisión → Aprobado → Tecnologías → Desarrollo → Finalizado.
 3. Cuando el docente aprueba el proyecto, define las tecnologías. Debe elegir al menos un lenguaje, una base de datos y una plataforma.
 4. En cada clase registra lo que hizo (mínimo 80 caracteres) con 1 a 3 capturas. Lo que se registre después del plazo queda marcado como *tardío*.
-5. Al completar las clases de la semana, o al terminar esta, descarga el **PDF semanal** para subirlo al EVA.
+5. Puede registrar una clase después del plazo: queda marcada como **actividad atrasada**. El **PDF semanal** se descarga en cualquier momento desde la primera clase de la semana, y muestra cada clase como *A tiempo*, *Atrasada*, *Sin registro (atrasada)* o *Pendiente*.
 
 **Cambios a la ficha después de aprobada**
 - *Antes de la semana de congelamiento* (por defecto la 3; se configura en cada convocatoria): el estudiante, desde *Mi proyecto → Ajustar ficha*, puede **completar** campos que dejó vacíos (se guardan al instante) y **solicitar** cambios en campos ya llenos, con un motivo. Tú los aceptas o los rechazas desde la ficha del proyecto, el filtro *Cambios pendientes* o el tablero. El repositorio y las capturas son libres.
 - *Desde la semana de congelamiento*: la ficha queda cerrada para el estudiante y solo tú editas (*Editar ficha*), incluidos los datos personales (cédula, correo).
 - El **enlace del repositorio** se puede actualizar siempre, incluso con la ficha cerrada. La plataforma revisa si el repositorio de GitHub es público; si no lo es, le pide al estudiante que agregue el correo del docente como colaborador.
 - Todo queda en el **registro de cambios** con el valor anterior, el nuevo, quién lo hizo y el motivo. El estudiante también lo ve.
+
+**Comentarios:** cada proyecto tiene una conversación entre docente y estudiante, con tema (bitácora, entregable, base de datos…) y referencia opcional. Ambos pueden escribir, responder y marcar como resuelto. Los mensajes nuevos se avisan con un contador en el menú, una alerta en el panel del estudiante y una lista en el tablero del docente. No se envían correos.
+
+**Navegación entre proyectos:** en la ficha del proyecto, los botones *Anterior* y *Siguiente* (o las flechas ← →) recorren los proyectos de la convocatoria por apellido, respetando el filtro con el que se abrió la lista.
 
 **Entregables:** manuales, video, demo y presentación se entregan como **enlaces** (Google Drive, OneDrive, YouTube, GitHub, Canva); la plataforma no guarda esos archivos. El estudiante los comparte con el correo del docente como Lector. El docente los revisa desde la ficha del proyecto, con vista previa incrustada, y los aprueba, los observa o marca "No tengo acceso". La lista y las semanas se configuran en cada convocatoria; el tablero muestra quién entregó qué.
 
@@ -105,7 +109,7 @@ docs/          ARQUITECTURA.md
 | `app.debug` | Ponla en `true` solo en local, para ver los errores |
 
 ## 6. Actualizar una instalación anterior
-Si ya tenías la plataforma instalada, ejecuta en phpMyAdmin, una sola vez y en orden, las migraciones que aún no hayas aplicado: `database/migracion_001_cambios.sql` (registro de cambios) `database/migracion_002_usuarios.sql` (último ingreso) y `database/migracion_003_entregables.sql` (entregables). En una instalación nueva no hace falta, porque `schema.sql` ya lo incluye.
+Si ya tenías la plataforma instalada, ejecuta en phpMyAdmin, una sola vez y en orden, las migraciones que aún no hayas aplicado: `database/migracion_001_cambios.sql` (registro de cambios) `database/migracion_002_usuarios.sql` (último ingreso) `database/migracion_003_entregables.sql` (entregables) y `database/migracion_004_comentarios.sql` (comentarios). En una instalación nueva no hace falta, porque `schema.sql` ya lo incluye.
 
 ## 7. Respaldo
 Haz respaldo de la base (`mysqldump seminario > respaldo.sql`) y de la carpeta `storage/uploads/`.

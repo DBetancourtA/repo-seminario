@@ -44,6 +44,7 @@ require APP . '/Upload.php';
 require APP . '/Repo.php';
 require APP . '/Cambios.php';
 require APP . '/Entregables.php';
+require APP . '/Comentarios.php';
 
 function cfg(string $key, $default = null)
 {

@@ -19,9 +19,10 @@ $first = $sesiones[0]['fecha']; $last = end($sesiones)['fecha'];
   <div>
     <strong style="display:block">Reporte semanal en PDF</strong>
     <p><?php if ($disp['ok']): ?>
-      Listo para descargar. Adjúntalo en la tarea de la semana <?= $n ?> en el EVA.
+      Llevas <?= $disp['hechas'] ?> de <?= $disp['total'] ?> clases registradas<?= $disp['atrasadas'] ? ', ' . $disp['atrasadas'] . ' como actividad atrasada' : '' ?>.
+      Puedes descargarlo en cualquier momento; las clases atrasadas o sin registrar aparecen indicadas en el PDF. Adjúntalo en la tarea de la semana <?= $n ?> en el EVA.
     <?php else: ?>
-      Se habilita cuando registres todas las clases o cuando termine la semana. Llevas <?= $disp['hechas'] ?> de <?= $disp['total'] ?>.
+      Estará disponible desde la primera clase de esta semana.
     <?php endif; ?></p>
   </div>
   <?php if ($disp['ok']): ?>

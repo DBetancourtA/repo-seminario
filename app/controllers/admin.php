@@ -125,11 +125,26 @@ function tablero(): void
         'esperadas'   => $esperadas,
         'pendientes'  => $pendientes,
         'solicitudes' => $solicitudes,
+        'mensajes'    => mensajes_sin_leer($cid),
         'entLista'    => Entregables::deConvocatoria($conv),
         'entMatriz'   => entregas_matriz($cid),
         'inactivos'   => $inactivos,
         'sinProyecto' => $sinProyecto,
     ]);
+}
+
+/** Proyectos con mensajes de estudiantes que el docente no ha leído. */
+function mensajes_sin_leer(int $cid): array
+{
+    $map = Comentarios::noLeidosDocente(Auth::id(), $cid);
+    if (!$map) {
+        return [];
+    }
+    $rows = DB::all('SELECT p.id, u.nombres, u.apellidos FROM proyectos p JOIN users u ON u.id = p.user_id WHERE p.id IN (' . implode(',', array_map('intval', array_keys($map))) . ') ORDER BY u.apellidos');
+    foreach ($rows as &$r) {
+        $r['n'] = $map[(int)$r['id']];
+    }
+    return $rows;
 }
 
 /** proyecto_id => [entregable_id => entrega] para el tablero. */
@@ -305,7 +320,10 @@ function proyectos(): void
               (SELECT COUNT(*) FROM proyecto_cambios pc WHERE pc.proyecto_id = p.id AND pc.estado = 'pendiente') cambios_pend
             FROM proyectos p JOIN users u ON u.id = p.user_id WHERE p.convocatoria_id = ?";
     $params = [$conv['id'] ?? 0];
-    if ($estado === 'cambios') {
+    $sinLeer = Comentarios::noLeidosDocente(Auth::id(), (int)($conv['id'] ?? 0));
+    if ($estado === 'mensajes') {
+        $sql .= $sinLeer ? ' AND p.id IN (' . implode(',', array_map('intval', array_keys($sinLeer))) . ')' : ' AND 0';
+    } elseif ($estado === 'cambios') {
         $sql .= " AND EXISTS (SELECT 1 FROM proyecto_cambios pc WHERE pc.proyecto_id = p.id AND pc.estado = 'pendiente')";
     } elseif ($estado !== '') {
         $sql .= ' AND p.estado = ?';
@@ -328,6 +346,7 @@ function proyectos(): void
         'q'      => $q,
         'conteo' => $conteo,
         'conteoCambios' => $conteoCambios,
+        'sinLeer' => $sinLeer,
     ]);
 }
 
@@ -363,7 +382,51 @@ function proyectoVer(): void
         'cambios'   => Cambios::registro((int)$p['id']),
         'entLista'  => Entregables::deConvocatoria($conv),
         'entregas'  => Entregables::entregasDe((int)$p['id']),
+        'nav'       => proyecto_vecinos($p),
+        'comDisp'   => $comDisp = Comentarios::disponible(),
+        'hilos'     => $comDisp ? Comentarios::hilos((int)$p['id']) : [],
+        'visto'     => $comDisp ? Comentarios::vistoEn((int)$p['id'], Auth::id()) : null,
+        'volver'    => ['f' => input('f'), 'q' => input('q')],
     ]);
+    if ($comDisp) {
+        Comentarios::marcarVisto((int)$p['id'], Auth::id());
+    }
+}
+
+/** Proyecto anterior y siguiente de la misma convocatoria (respetando el filtro de la lista). */
+function proyecto_vecinos(array $p): array
+{
+    $f = input('f');
+    $q = input('q');
+    $sql = 'SELECT p.id, u.nombres, u.apellidos FROM proyectos p JOIN users u ON u.id = p.user_id
+            WHERE p.convocatoria_id = ? AND (p.id = ? OR (p.estado <> "rechazado"';
+    $params = [$p['convocatoria_id'], $p['id']];
+    $estados = ['registrado', 'en_revision', 'observado', 'aprobado', 'tecnologias_definidas', 'en_desarrollo', 'finalizado'];
+    if (in_array($f, $estados, true)) {
+        $sql .= ' AND p.estado = ?';
+        $params[] = $f;
+    } elseif ($f === 'cambios') {
+        $sql .= " AND EXISTS (SELECT 1 FROM proyecto_cambios pc WHERE pc.proyecto_id = p.id AND pc.estado = 'pendiente')";
+    } elseif ($f === 'rechazado') {
+        $sql = str_replace('p.estado <> "rechazado"', 'p.estado = "rechazado"', $sql);
+    }
+    if ($q !== '') {
+        $sql .= ' AND (p.titulo LIKE ? OR u.nombres LIKE ? OR u.apellidos LIKE ? OR u.cedula LIKE ?)';
+        array_push($params, "%$q%", "%$q%", "%$q%", "%$q%");
+    }
+    $sql .= ')) ORDER BY u.apellidos, u.nombres, p.id';
+    $lista = DB::all($sql, $params);
+    $ids = array_map('intval', array_column($lista, 'id'));
+    $i = array_search((int)$p['id'], $ids, true);
+    $nombre = fn($r) => $r ? $r['apellidos'] . ', ' . explode(' ', $r['nombres'])[0] : null;
+    return [
+        'prev'  => $i > 0 ? $lista[$i - 1] : null,
+        'next'  => $i !== false && $i < count($lista) - 1 ? $lista[$i + 1] : null,
+        'pos'   => $i === false ? null : $i + 1,
+        'total' => count($lista),
+        'nombre'=> $nombre,
+        'params'=> array_filter(['f' => $f, 'q' => $q]),
+    ];
 }
 
 function proyectoEstado(): void
@@ -492,7 +555,7 @@ function exportar(): void
     header('Content-Disposition: attachment; filename="' . strtolower($fname) . '"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF"); // BOM para Excel
-    $head = ['Apellidos', 'Nombres', 'Cédula', 'Correo', 'Teléfono', 'Proyecto', 'Estado', 'Repositorio', 'Avances', 'Tardíos'];
+    $head = ['Apellidos', 'Nombres', 'Cédula', 'Correo', 'Teléfono', 'Proyecto', 'Estado', 'Repositorio', 'Avances', 'Atrasadas'];
     foreach (categorias() as $c) {
         $head[] = categoria_label($c);
     }

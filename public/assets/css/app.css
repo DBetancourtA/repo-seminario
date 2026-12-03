@@ -615,3 +615,33 @@ a.cell:hover { border-color: var(--ink); text-decoration: none; }
 @media (max-width: 860px) {
   .ent-row { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- Comentarios ---------- */
+.comments .section-head { margin-bottom: var(--s3); }
+.comment-new { display: grid; gap: var(--s2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s4); margin-bottom: var(--s4); }
+.comment-new-top { display: grid; grid-template-columns: 180px 1fr; gap: var(--s2); }
+.comment-new .textarea { min-height: 76px; }
+.threads { display: grid; gap: var(--s3); }
+.thread { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r); padding: var(--s3) var(--s4); display: grid; gap: var(--s2); scroll-margin-top: 20px; }
+.thread.is-resolved { border-left-color: var(--ok); opacity: .85; }
+.thread-head { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+.msg { padding: var(--s2) var(--s3); border-radius: var(--r); background: var(--paper); }
+.msg-docente { background: var(--accent-soft); }
+.msg-meta { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.msg-meta b { color: var(--ink-2); }
+.msg-text { font-size: 14.5px; white-space: normal; overflow-wrap: anywhere; }
+.thread-actions { display: flex; gap: var(--s2); align-items: flex-start; flex-wrap: wrap; }
+.thread-actions .reply { display: flex; gap: var(--s2); flex: 1; min-width: 240px; }
+.thread-actions .reply .textarea { min-height: 36px; padding: 7px 10px; font-size: 14px; }
+.resolved { margin-top: var(--s3); }
+.resolved summary { cursor: pointer; font-size: 14px; color: var(--muted); margin-bottom: var(--s3); }
+.nav-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--danger); color: #fff; font: 600 11px/1 var(--mono); vertical-align: 1px; }
+
+/* ---------- Navegación entre proyectos ---------- */
+.flow-nav { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); padding-bottom: var(--s4); margin-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+.flow-nav .btn span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-nav-pos { font-size: 12px; color: var(--muted); text-align: center; }
+@media (max-width: 720px) {
+  .comment-new-top { grid-template-columns: 1fr; }
+  .flow-nav .btn span { max-width: 90px; }
+}

@@ -152,3 +152,5 @@ if (!$objs) { $objs = ['']; }
     <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
   </form>
 <?php endforeach; ?>
+
+<?php if (!empty($comDisp) && !empty($p['id'])) partial('comentarios', ['p' => $p, 'hilos' => $hilos, 'visto' => $visto, 'volver' => $volver]); ?>
