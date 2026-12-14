@@ -17,7 +17,7 @@
 <?php partial('workflow', ['p' => $p, 'conv' => $conv, 'actual' => Calendar::currentWeek((int)$conv['id'])]); ?>
 
 <?php if (!$puedeAjustar && in_array($p['estado'], ['aprobado', 'tecnologias_definidas', 'en_desarrollo', 'finalizado'], true) && $congela && date('Y-m-d') >= $congela): ?>
-  <div class="note" style="margin-bottom:24px"><strong>Ficha cerrada</strong>Desde la semana <?= (int)$conv['semana_congelamiento'] ?> solo el docente puede modificar la ficha del proyecto; si necesitas una corrección, pídesela en clase. La excepción es el <a href="#repositorio">enlace del repositorio</a>, que puedes actualizar cuando quieras.</div>
+  <div class="note" style="margin-bottom:24px"><strong>Ficha cerrada</strong>Desde la semana <?= (int)$conv['semana_congelamiento'] ?> solo el docente puede modificar la ficha del proyecto; si necesitas una corrección, pídesela en clase. La excepción son los <a href="#repositorio">enlaces del repositorio y la demo</a>, que puedes actualizar cuando quieras.</div>
 <?php endif; ?>
 
 <div class="grid-2">
@@ -28,16 +28,21 @@
 
     <?php if (Cambios::repoEditable($p)): ?>
     <div class="section" id="repositorio">
-      <div class="section-head"><h2>Repositorio del proyecto</h2><span class="meta">Puedes actualizarlo en cualquier momento</span></div>
+      <div class="section-head"><h2>Repositorio y demo</h2><span class="meta">Puedes actualizarlos en cualquier momento</span></div>
       <form method="post" action="<?= e(url('proyecto/repositorio')) ?>" class="form" style="gap:8px" novalidate>
         <?= csrf_field() ?>
-        <label class="sr-only" for="repo_url">Enlace del repositorio</label>
-        <div class="repo-inline">
+        <div class="field">
+          <label for="repo_url">Repositorio Git</label>
           <input class="input mono" id="repo_url" name="repo_url" type="url" placeholder="https://github.com/usuario/proyecto" value="<?= e(old('repo_url', $p['repo_url'] ?? '')) ?>"<?= invalid('repo_url') ?>>
-          <button class="btn" type="submit">Guardar enlace</button>
+          <?= field_error('repo_url') ?>
+          <?php partial('repo_hint', ['for' => 'repo_url']); ?>
         </div>
-        <?= field_error('repo_url') ?>
-        <?php partial('repo_hint', ['for' => 'repo_url']); ?>
+        <div class="field">
+          <label for="demo_url">Demo en GitHub Pages <span class="opt">(opcional)</span></label>
+          <input class="input mono" id="demo_url" name="demo_url" type="url" placeholder="https://usuario.github.io/proyecto" value="<?= e(old('demo_url', $p['demo_url'] ?? '')) ?>"<?= invalid('demo_url') ?>>
+          <?= field_error('demo_url') ?>
+        </div>
+        <div><button class="btn" type="submit">Guardar enlaces</button></div>
       </form>
     </div>
     <?php endif; ?>

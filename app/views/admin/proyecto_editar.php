@@ -73,6 +73,11 @@ $val = fn($c) => old($c, $valores[$c]);
       <input class="input mono" id="f-repo_url" name="repo_url" type="url" value="<?= e($val('repo_url')) ?>"<?= invalid('repo_url') ?>>
       <?= field_error('repo_url') ?>
     </div>
+    <div class="field">
+      <label for="f-demo_url">Demo en GitHub Pages</label>
+      <input class="input mono" id="f-demo_url" name="demo_url" type="url" placeholder="https://usuario.github.io/proyecto" value="<?= e($val('demo_url')) ?>"<?= invalid('demo_url') ?>>
+      <?= field_error('demo_url') ?>
+    </div>
   </fieldset>
 
   <fieldset class="fieldset">

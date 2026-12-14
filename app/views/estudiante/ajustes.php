@@ -41,9 +41,10 @@ $val = fn($campo) => old($campo, $valores[$campo]);
         <p class="small muted">Enviada el <?= e(fecha_hora($pd['created_at'])) ?> · Motivo: <?= e($pd['motivo']) ?></p>
         <div><button class="btn btn-sm" type="submit" form="cancel-<?= (int)$pd['id'] ?>">Retirar solicitud</button></div>
       <?php else: ?>
-        <?php if ($campo === 'titulo' || $campo === 'repo_url'): ?>
+        <?php $esUrl = in_array($campo, ['repo_url', 'demo_url'], true); ?>
+        <?php if ($campo === 'titulo' || $esUrl): ?>
           <label class="sr-only" for="<?= $id ?>"><?= e($def['label']) ?></label>
-          <input class="input<?= $campo === 'repo_url' ? ' mono' : '' ?>" id="<?= $id ?>" name="<?= $campo ?>" <?= $campo === 'repo_url' ? 'type="url" placeholder="https://github.com/usuario/proyecto"' : 'maxlength="200"' ?> value="<?= e($val($campo)) ?>"<?= invalid($campo) ?> data-original="<?= e($actual) ?>">
+          <input class="input<?= $esUrl ? ' mono' : '' ?>" id="<?= $id ?>" name="<?= $campo ?>" <?= $esUrl ? 'type="url" placeholder="' . ($campo === 'demo_url' ? 'https://usuario.github.io/proyecto' : 'https://github.com/usuario/proyecto') . '"' : 'maxlength="200"' ?> value="<?= e($val($campo)) ?>"<?= invalid($campo) ?> data-original="<?= e($actual) ?>">
         <?php else: ?>
           <label class="sr-only" for="<?= $id ?>"><?= e($def['label']) ?></label>
           <textarea class="textarea" id="<?= $id ?>" name="<?= $campo ?>" rows="<?= $campo === 'descripcion' ? 5 : 3 ?>"<?= invalid($campo) ?> data-original="<?= e($actual) ?>"><?= e($val($campo)) ?></textarea>

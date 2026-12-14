@@ -20,6 +20,7 @@ final class Cambios
         'objetivo_general' => ['label' => 'Objetivo general',       'libre' => false],
         'objetivos'        => ['label' => 'Objetivos específicos',  'libre' => false],
         'repo_url'         => ['label' => 'Repositorio',            'libre' => true],
+        'demo_url'         => ['label' => 'Demo (GitHub Pages)',    'libre' => true],
     ];
 
     /** Datos del estudiante: solo los edita el docente. */
@@ -94,6 +95,8 @@ final class Cambios
             case 'repo_url':
                 if (!valid_url($v)) return 'Escribe una URL completa (https://…).';
                 break;
+            case 'demo_url':
+                return self::demoError($v);
             case 'nombres':
             case 'apellidos':
                 if (mb_strlen($v) < 2) return 'Obligatorio.';
@@ -109,6 +112,25 @@ final class Cambios
             case 'telefono':
                 if ($v !== '' && !preg_match('/^[0-9 +()-]{7,20}$/', $v)) return 'Revisa el número.';
                 break;
+        }
+        return null;
+    }
+
+    /** La demo, si se indica, debe estar publicada en GitHub Pages (usuario.github.io). Devuelve mensaje de error o null. */
+    public static function demoError(string $v): ?string
+    {
+        if ($v === '') {
+            return null;
+        }
+        if (!valid_url($v) || !preg_match('#^https://#i', $v)) {
+            return 'Escribe una URL completa que empiece con https://.';
+        }
+        if (mb_strlen($v) > 255) {
+            return 'El enlace es demasiado largo.';
+        }
+        $host = strtolower((string) parse_url($v, PHP_URL_HOST));
+        if (!str_ends_with($host, '.github.io')) {
+            return 'La demo debe estar en GitHub Pages, por ejemplo https://usuario.github.io/proyecto.';
         }
         return null;
     }

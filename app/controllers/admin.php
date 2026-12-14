@@ -571,7 +571,7 @@ function exportar(): void
         abort(404);
     }
     $rows = DB::all(
-        "SELECT p.id, u.apellidos, u.nombres, u.cedula, u.email, u.telefono, p.titulo, p.estado, p.repo_url,
+        "SELECT p.id, u.apellidos, u.nombres, u.cedula, u.email, u.telefono, p.titulo, p.estado, p.repo_url, p.demo_url,
                 (SELECT COUNT(*) FROM avances a WHERE a.proyecto_id = p.id) avances,
                 (SELECT COUNT(*) FROM avances a WHERE a.proyecto_id = p.id AND a.tardio = 1) tardios
          FROM proyectos p JOIN users u ON u.id = p.user_id WHERE p.convocatoria_id = ? ORDER BY u.apellidos",
@@ -586,13 +586,13 @@ function exportar(): void
     header('Content-Disposition: attachment; filename="' . strtolower($fname) . '"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF"); // BOM para Excel
-    $head = ['Apellidos', 'Nombres', 'Cédula', 'Correo', 'Teléfono', 'Proyecto', 'Estado', 'Repositorio', 'Avances', 'Atrasadas'];
+    $head = ['Apellidos', 'Nombres', 'Cédula', 'Correo', 'Teléfono', 'Proyecto', 'Estado', 'Repositorio', 'Demo', 'Avances', 'Atrasadas'];
     foreach (categorias() as $c) {
         $head[] = categoria_label($c);
     }
     fputcsv($out, $head, ';');
     foreach ($rows as $r) {
-        $line = [$r['apellidos'], $r['nombres'], $r['cedula'], $r['email'], $r['telefono'], $r['titulo'], estado_label($r['estado']), $r['repo_url'], $r['avances'], $r['tardios']];
+        $line = [$r['apellidos'], $r['nombres'], $r['cedula'], $r['email'], $r['telefono'], $r['titulo'], estado_label($r['estado']), $r['repo_url'], $r['demo_url'], $r['avances'], $r['tardios']];
         foreach (categorias() as $c) {
             $line[] = implode(', ', $tecs[$r['id']][$c] ?? []);
         }

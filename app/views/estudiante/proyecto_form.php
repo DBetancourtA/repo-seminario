@@ -95,6 +95,12 @@ if (!$objs) { $objs = ['']; }
       <?= field_error('repo_url') ?>
       <?php partial('repo_hint', ['for' => 'repo_url']); ?>
     </div>
+    <div class="field">
+      <label for="demo_url">Demo en GitHub Pages <span class="opt">(opcional)</span></label>
+      <input class="input mono" id="demo_url" name="demo_url" type="url" placeholder="https://usuario.github.io/proyecto" value="<?= e(old('demo_url', $p['demo_url'] ?? '')) ?>"<?= invalid('demo_url') ?>>
+      <?= field_error('demo_url') ?>
+      <p class="help">Publica tu sistema con GitHub Pages y pega aquí el enlace. Debe terminar en <span class="mono">github.io</span>.</p>
+    </div>
   </fieldset>
 
   <fieldset class="fieldset">
