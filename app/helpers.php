@@ -34,9 +34,9 @@ function asset(string $path): string
     return base_url() . '/assets/' . $path . '?v=' . $v;
 }
 
-function redirect(string $route = '', array $params = []): never
+function redirect(string $route = '', array $params = [], string $ancla = ''): never
 {
-    header('Location: ' . url($route, $params));
+    header('Location: ' . url($route, $params) . ($ancla !== '' ? '#' . $ancla : ''));
     exit;
 }
 

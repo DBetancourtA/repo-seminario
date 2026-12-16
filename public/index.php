@@ -21,6 +21,7 @@ $routes = [
     'proyecto/captura/borrar' => ['estudiante', 'capturaBorrar'],
     'proyecto/ajustes'      => ['estudiante', 'ajustes'],
     'proyecto/repositorio'  => ['estudiante', 'repositorio'],
+    'proyecto/demo'         => ['estudiante', 'demo'],
     'proyecto/cambio/cancelar' => ['estudiante', 'cambioCancelar'],
     'tecnologias'           => ['estudiante', 'tecnologias'],
     'avance'                => ['estudiante', 'avance'],

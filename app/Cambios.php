@@ -20,7 +20,6 @@ final class Cambios
         'objetivo_general' => ['label' => 'Objetivo general',       'libre' => false],
         'objetivos'        => ['label' => 'Objetivos específicos',  'libre' => false],
         'repo_url'         => ['label' => 'Repositorio',            'libre' => true],
-        'demo_url'         => ['label' => 'Demo (GitHub Pages)',    'libre' => true],
     ];
 
     /** Datos del estudiante: solo los edita el docente. */
@@ -34,7 +33,7 @@ final class Cambios
 
     public static function label(string $campo): string
     {
-        return self::CAMPOS_PROYECTO[$campo]['label'] ?? self::CAMPOS_ESTUDIANTE[$campo] ?? ($campo === 'capturas' ? 'Capturas' : ($campo === 'clave' ? 'Contraseña' : $campo));
+        return ($campo === 'demo_url' ? 'Demo' : null) ?? self::CAMPOS_PROYECTO[$campo]['label'] ?? self::CAMPOS_ESTUDIANTE[$campo] ?? ($campo === 'capturas' ? 'Capturas' : ($campo === 'clave' ? 'Contraseña' : $campo));
     }
 
     /** ¿El estudiante puede ajustar la ficha ahora mismo? */
@@ -50,6 +49,12 @@ final class Cambios
         return in_array($p['estado'], ['aprobado', 'tecnologias_definidas', 'en_desarrollo'], true);
     }
 
+    /** ¿La plataforma ya tiene la columna del enlace de la demo? (migración 005) */
+    public static function demoDisponible(): bool
+    {
+        return DB::hasColumn('proyectos', 'demo_url');
+    }
+
     /** Valor actual de un campo como texto (los objetivos, uno por línea). */
     public static function valor(int $pid, string $campo): string
     {
@@ -59,7 +64,7 @@ final class Cambios
         if (isset(self::CAMPOS_ESTUDIANTE[$campo])) {
             return (string) DB::value("SELECT u.`$campo` FROM proyectos p JOIN users u ON u.id = p.user_id WHERE p.id = ?", [$pid]);
         }
-        if (isset(self::CAMPOS_PROYECTO[$campo])) {
+        if (isset(self::CAMPOS_PROYECTO[$campo]) || $campo === 'demo_url') {
             return (string) DB::value("SELECT `$campo` FROM proyectos WHERE id = ?", [$pid]);
         }
         throw new InvalidArgumentException("Campo desconocido: $campo");
@@ -96,7 +101,9 @@ final class Cambios
                 if (!valid_url($v)) return 'Escribe una URL completa (https://…).';
                 break;
             case 'demo_url':
-                return self::demoError($v);
+                if ($v !== '' && !preg_match('#^https?://#i', $v)) return 'Escribe la dirección completa, empezando con https://';
+                if (!valid_url($v)) return 'Escribe una URL completa (https://…).';
+                break;
             case 'nombres':
             case 'apellidos':
                 if (mb_strlen($v) < 2) return 'Obligatorio.';
@@ -112,25 +119,6 @@ final class Cambios
             case 'telefono':
                 if ($v !== '' && !preg_match('/^[0-9 +()-]{7,20}$/', $v)) return 'Revisa el número.';
                 break;
-        }
-        return null;
-    }
-
-    /** La demo, si se indica, debe estar publicada en GitHub Pages (usuario.github.io). Devuelve mensaje de error o null. */
-    public static function demoError(string $v): ?string
-    {
-        if ($v === '') {
-            return null;
-        }
-        if (!valid_url($v) || !preg_match('#^https://#i', $v)) {
-            return 'Escribe una URL completa que empiece con https://.';
-        }
-        if (mb_strlen($v) > 255) {
-            return 'El enlace es demasiado largo.';
-        }
-        $host = strtolower((string) parse_url($v, PHP_URL_HOST));
-        if (!str_ends_with($host, '.github.io')) {
-            return 'La demo debe estar en GitHub Pages, por ejemplo https://usuario.github.io/proyecto.';
         }
         return null;
     }

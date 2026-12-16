@@ -70,8 +70,8 @@ foreach ($tecs as $t) { $porCat[$t['categoria']][] = $t; }
         <span class="muted">Se definen cuando el proyecto sea aprobado.</span>
       <?php endif; ?>
     </dd>
-    <?php if ($p['repo_url']): ?><dt>Repositorio</dt><dd><a class="mono small" href="<?= e($p['repo_url']) ?>" target="_blank" rel="noopener"><?= e($p['repo_url']) ?></a></dd><?php endif; ?>
     <?php if (!empty($p['demo_url'])): ?><dt>Demo</dt><dd><a class="mono small" href="<?= e($p['demo_url']) ?>" target="_blank" rel="noopener"><?= e($p['demo_url']) ?></a></dd><?php endif; ?>
+    <?php if ($p['repo_url']): ?><dt>Repositorio</dt><dd><a class="mono small" href="<?= e($p['repo_url']) ?>" target="_blank" rel="noopener"><?= e($p['repo_url']) ?></a></dd><?php endif; ?>
   </dl>
 </section>
 <?php endif; ?>

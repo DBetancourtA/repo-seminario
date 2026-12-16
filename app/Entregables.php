@@ -7,15 +7,38 @@ declare(strict_types=1);
  */
 final class Entregables
 {
-    /** Lista por defecto para cada convocatoria nueva. */
+    /** Lista por defecto, con su semana pensada para un seminario de 8 semanas. */
+    public const SEMANAS_BASE = 8;
     public const DEFAULTS = [
-        ['Demo en vivo', 'URL del sistema publicado y funcionando, con un usuario de prueba.', 7, 'url'],
-        ['Manual técnico', 'PDF: arquitectura, base de datos, instalación y despliegue.', 10, 'documento'],
-        ['Manual de usuario', 'PDF: cómo usar el sistema, pantalla por pantalla.', 10, 'documento'],
-        ['Documento final de titulación', 'Documento completo según el formato del instituto.', 11, 'documento'],
-        ['Video demostrativo', 'De 3 a 5 minutos mostrando el sistema funcionando.', 11, 'video'],
-        ['Presentación para la sustentación', 'Diapositivas de la defensa.', 12, 'documento'],
+        ['Demo en vivo', 'URL del sistema publicado y funcionando, con un usuario de prueba.', 5, 'url'],
+        ['Manual técnico', 'PDF: arquitectura, base de datos, instalación y despliegue.', 6, 'documento'],
+        ['Manual de usuario', 'PDF: cómo usar el sistema, pantalla por pantalla.', 6, 'documento'],
+        ['Documento final de titulación', 'Documento completo según el formato del instituto.', 7, 'documento'],
+        ['Video demostrativo', 'De 3 a 5 minutos mostrando el sistema funcionando.', 7, 'video'],
+        ['Presentación para la sustentación', 'Diapositivas de la defensa.', 8, 'documento'],
     ];
+
+    /** Semana sugerida para un entregable por defecto según la duración del seminario. */
+    public static function semanaSugerida(int $semanaBase, int $semanas): int
+    {
+        return max(1, min($semanas, (int) round($semanaBase * $semanas / self::SEMANAS_BASE)));
+    }
+
+    /**
+     * Reubica los entregables cuando cambia el número de semanas: los de la lista por defecto
+     * van a su semana sugerida y los demás se ajustan para no pasarse del final.
+     */
+    public static function reprogramar(array $conv): void
+    {
+        if (!self::disponible()) {
+            return;
+        }
+        $semanas = (int)$conv['semanas'];
+        foreach (self::DEFAULTS as [$nombre, , $base]) {
+            DB::run('UPDATE entregables SET semana = ? WHERE convocatoria_id = ? AND nombre = ?', [self::semanaSugerida($base, $semanas), $conv['id'], $nombre]);
+        }
+        DB::run('UPDATE entregables SET semana = ? WHERE convocatoria_id = ? AND semana > ?', [$semanas, $conv['id'], $semanas]);
+    }
 
     public const TIPOS = [
         'documento' => 'Documento (Drive, OneDrive, GitHub, Canva)',
@@ -46,7 +69,7 @@ final class Entregables
         foreach (self::DEFAULTS as $i => [$nombre, $desc, $semana, $tipo]) {
             DB::run(
                 'INSERT INTO entregables (convocatoria_id, nombre, descripcion, semana, tipo, orden) VALUES (?,?,?,?,?,?)',
-                [$conv['id'], $nombre, $desc, min($semana, $max), $tipo, $i + 1]
+                [$conv['id'], $nombre, $desc, self::semanaSugerida($semana, $max), $tipo, $i + 1]
             );
         }
     }

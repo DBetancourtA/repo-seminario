@@ -12,7 +12,7 @@ $nombresDias = [1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', 6 =
 </div>
 
 <?php if ($bloqueado): ?>
-  <div class="note note-warn" style="margin-bottom:24px"><strong>El calendario está bloqueado</strong>Ya hay avances registrados, así que la fecha de inicio, las semanas y los días no se pueden cambiar. Ajusta clases individuales desde la vista de la convocatoria.</div>
+  <div class="note note-warn" style="margin-bottom:24px"><strong>El calendario está bloqueado</strong>Ya hay avances registrados, así que la fecha de inicio y los días no se pueden cambiar. Sí puedes cambiar el número de semanas: se agregan o quitan semanas al final, se conservan las clases ya dictadas y los entregables se reubican solos.</div>
 <?php endif; ?>
 
 <form class="form" method="post" action="<?= e(url('admin/convocatoria', $c ? ['id' => $c['id']] : [])) ?>" novalidate style="max-width:760px">
@@ -56,7 +56,7 @@ $nombresDias = [1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', 6 =
       </div>
       <div class="field">
         <label for="semanas">Número de semanas</label>
-        <input class="input" id="semanas" name="semanas" type="number" min="1" max="30" required value="<?= e($v('semanas', 12)) ?>"<?= $bloqueado ? ' readonly' : '' ?><?= invalid('semanas') ?>>
+        <input class="input" id="semanas" name="semanas" type="number" min="1" max="30" required value="<?= e($v('semanas', 8)) ?>"<?= invalid('semanas') ?>>
         <?= field_error('semanas') ?>
       </div>
     </div>

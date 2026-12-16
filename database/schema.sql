@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS convocatorias (
   carrera            VARCHAR(150) NOT NULL,
   codigo_inscripcion VARCHAR(12)  NOT NULL,
   fecha_inicio       DATE         NOT NULL,
-  semanas            TINYINT UNSIGNED NOT NULL DEFAULT 12,
+  semanas            TINYINT UNSIGNED NOT NULL DEFAULT 8,
   dias_clase         VARCHAR(20)  NOT NULL DEFAULT '1,2,3,4',  -- ISO: 1=lunes … 7=domingo
   hora_inicio        TIME         NOT NULL DEFAULT '18:00:00',
   hora_fin           TIME         NOT NULL DEFAULT '20:00:00',
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS proyectos (
   objetivo_general   TEXT NULL,
   repo_url           VARCHAR(255) NULL,
   demo_url           VARCHAR(255) NULL,
-  estado            ENUM('registrado','en_revision','observado','aprobado','rechazado',
+  estado             ENUM('registrado','en_revision','observado','aprobado','rechazado',
                           'tecnologias_definidas','en_desarrollo','finalizado') NOT NULL DEFAULT 'registrado',
   observacion        TEXT NULL,
   created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

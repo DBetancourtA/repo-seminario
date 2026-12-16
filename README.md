@@ -109,7 +109,7 @@ docs/          ARQUITECTURA.md
 | `app.debug` | Ponla en `true` solo en local, para ver los errores |
 
 ## 6. Actualizar una instalación anterior
-Si ya tenías la plataforma instalada, ejecuta en phpMyAdmin, una sola vez y en orden, las migraciones que aún no hayas aplicado: `database/migracion_001_cambios.sql` (registro de cambios) `database/migracion_002_usuarios.sql` (último ingreso) `database/migracion_003_entregables.sql` (entregables) y `database/migracion_004_comentarios.sql` (comentarios). En una instalación nueva no hace falta, porque `schema.sql` ya lo incluye.
+Si ya tenías la plataforma instalada, ejecuta en phpMyAdmin, una sola vez y en orden, las migraciones que aún no hayas aplicado: `database/migracion_001_cambios.sql` (registro de cambios) `database/migracion_002_usuarios.sql` (último ingreso) `database/migracion_003_entregables.sql` (entregables) `database/migracion_004_comentarios.sql` (comentarios) y `database/migracion_005_demo.sql` (enlace de la demo). En una instalación nueva no hace falta, porque `schema.sql` ya lo incluye.
 
 ## 7. Respaldo
 Haz respaldo de la base (`mysqldump seminario > respaldo.sql`) y de la carpeta `storage/uploads/`.

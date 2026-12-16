@@ -682,3 +682,14 @@ details.thread[open] .thread-preview { display: none; }
 .new-wrap > summary { list-style: none; width: max-content; margin-bottom: var(--s3); }
 .new-wrap > summary::-webkit-details-marker { display: none; }
 .new-wrap[open] > summary { display: none; }
+
+/* Demo publicada */
+.demo-actual { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0 0 var(--s3); }
+.demo-actual .mono { word-break: break-all; }
+.demo-link { color: var(--accent); }
+
+/* Resumen de entregables en la página del proyecto */
+.ent-resumen { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ent-resumen li { display: grid; grid-template-columns: 1fr auto auto; gap: var(--s3); align-items: center; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.ent-resumen li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+@media (max-width: 640px) { .ent-resumen li { grid-template-columns: 1fr auto; } .ent-resumen li .btn { grid-column: 1 / -1; justify-self: start; } }

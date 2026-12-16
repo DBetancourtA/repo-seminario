@@ -110,7 +110,6 @@ function proyecto(): void
         'descripcion'      => input('descripcion'),
         'objetivo_general' => input('objetivo_general'),
         'repo_url'         => input('repo_url'),
-        'demo_url'         => input('demo_url'),
     ];
     $objetivos = array_values(array_filter(array_map('trim', (array)($_POST['objetivos'] ?? [])), fn($o) => $o !== ''));
     $err = [];
@@ -122,7 +121,6 @@ function proyecto(): void
     if (mb_strlen($d['descripcion']) > 1000) $err['descripcion'] = 'Máximo 1 000 caracteres.';
     if (count($objetivos) > 6)          $err['objetivos'] = 'Máximo 6 objetivos específicos.';
     if (!valid_url($d['repo_url']))     $err['repo_url'] = 'Escribe una URL completa (https://…).';
-    if ($m = Cambios::demoError($d['demo_url'])) $err['demo_url'] = $m;
 
     $files = Upload::files('capturas');
     $existentes = $target ? count(Repo::capturas((int)$target['id'])) : 0;
@@ -149,13 +147,13 @@ function proyecto(): void
         if ($target) {
             $pid = (int)$target['id'];
             DB::run(
-                'UPDATE proyectos SET titulo = ?, descripcion = ?, objetivo_general = ?, repo_url = ?, demo_url = ? WHERE id = ?',
-                [$d['titulo'], $d['descripcion'] ?: null, $d['objetivo_general'] ?: null, $d['repo_url'] ?: null, $d['demo_url'] ?: null, $pid]
+                'UPDATE proyectos SET titulo = ?, descripcion = ?, objetivo_general = ?, repo_url = ? WHERE id = ?',
+                [$d['titulo'], $d['descripcion'] ?: null, $d['objetivo_general'] ?: null, $d['repo_url'] ?: null, $pid]
             );
         } else {
             $pid = DB::insert(
-                'INSERT INTO proyectos (convocatoria_id, user_id, titulo, descripcion, objetivo_general, repo_url, demo_url) VALUES (?,?,?,?,?,?,?)',
-                [$conv['id'], $u['id'], $d['titulo'], $d['descripcion'] ?: null, $d['objetivo_general'] ?: null, $d['repo_url'] ?: null, $d['demo_url'] ?: null]
+                'INSERT INTO proyectos (convocatoria_id, user_id, titulo, descripcion, objetivo_general, repo_url) VALUES (?,?,?,?,?,?)',
+                [$conv['id'], $u['id'], $d['titulo'], $d['descripcion'] ?: null, $d['objetivo_general'] ?: null, $d['repo_url'] ?: null]
             );
             DB::run('INSERT INTO proyecto_estado_log (proyecto_id, desde, hacia, user_id) VALUES (?,?,?,?)', [$pid, null, 'registrado', $u['id']]);
         }
@@ -302,7 +300,7 @@ function ajustes(): void
     redirect('proyecto');
 }
 
-/** Actualiza el enlace del repositorio y el de la demo (permitido aun con la ficha congelada). */
+/** Actualiza solo el enlace del repositorio (permitido aun con la ficha congelada). */
 function repositorio(): void
 {
     if (!is_post()) {
@@ -310,46 +308,56 @@ function repositorio(): void
     }
     [$u, $conv, $p] = contexto_estudiante();
     if (!$p || !Cambios::repoEditable($p)) {
-        abort(403, 'Los enlaces se actualizan cuando el proyecto está aprobado y en curso.');
+        abort(403, 'El repositorio se actualiza cuando el proyecto está aprobado y en curso.');
     }
     $pid = (int)$p['id'];
-    $cambios = [];
-    $err = [];
-    $viejos = [];
-    foreach (['repo_url', 'demo_url'] as $campo) {
-        if (!array_key_exists($campo, $_POST)) {
-            continue;
-        }
-        $actual = Cambios::valor($pid, $campo);
-        $nuevo = Cambios::normalizar($campo, (string)input($campo));
-        $viejos[$campo] = $nuevo;
-        if ($nuevo === $actual) {
-            continue;
-        }
-        if ($m = Cambios::validar($campo, $nuevo, $pid)) {
-            $err[$campo] = $m;
-            continue;
-        }
-        $cambios[$campo] = [$actual, $nuevo];
-    }
-    if ($err) {
-        set_errors($err);
-        keep_old($viejos);
+    $actual = Cambios::valor($pid, 'repo_url');
+    $nuevo = Cambios::normalizar('repo_url', (string)input('repo_url'));
+    if ($nuevo === $actual) {
+        flash('info', 'El enlace no cambió.');
         redirect('proyecto');
     }
-    if (!$cambios) {
-        flash('info', 'Los enlaces no cambiaron.');
+    if ($m = Cambios::validar('repo_url', $nuevo, $pid)) {
+        set_errors(['repo_url' => $m]);
+        keep_old(['repo_url' => $nuevo]);
         redirect('proyecto');
     }
-    DB::tx(function () use ($pid, $cambios, $u) {
-        foreach ($cambios as $campo => [$antes, $despues]) {
-            Cambios::aplicar($pid, $campo, $despues);
-            Cambios::registrar($pid, $campo, $antes, $despues, 'completado', 'aplicado', (int)$u['id']);
-        }
+    DB::tx(function () use ($pid, $actual, $nuevo, $u) {
+        Cambios::aplicar($pid, 'repo_url', $nuevo);
+        Cambios::registrar($pid, 'repo_url', $actual, $nuevo, 'completado', 'aplicado', (int)$u['id']);
     });
-    $etiquetas = array_map(fn($c) => Cambios::label($c), array_keys($cambios));
-    flash('ok', 'Actualizado: ' . implode(', ', $etiquetas) . '.');
+    flash('ok', $nuevo === '' ? 'Enlace del repositorio eliminado.' : 'Enlace del repositorio actualizado.');
     redirect('proyecto');
+}
+
+/** Guarda el enlace de la demo publicada (permitido aun con la ficha congelada). */
+function demo(): void
+{
+    if (!is_post()) {
+        abort(405);
+    }
+    [$u, $conv, $p] = contexto_estudiante();
+    if (!$p || !Cambios::repoEditable($p) || !Cambios::demoDisponible()) {
+        abort(403, 'El enlace de la demo se registra cuando el proyecto está aprobado y en curso.');
+    }
+    $pid = (int)$p['id'];
+    $actual = Cambios::valor($pid, 'demo_url');
+    $nuevo = Cambios::normalizar('demo_url', (string)input('demo_url'));
+    if ($nuevo === $actual) {
+        flash('info', 'El enlace no cambió.');
+        redirect('proyecto', [], 'demo');
+    }
+    if ($m = Cambios::validar('demo_url', $nuevo, $pid)) {
+        set_errors(['demo_url' => $m]);
+        keep_old(['demo_url' => $nuevo]);
+        redirect('proyecto', [], 'demo');
+    }
+    DB::tx(function () use ($pid, $actual, $nuevo, $u) {
+        Cambios::aplicar($pid, 'demo_url', $nuevo);
+        Cambios::registrar($pid, 'demo_url', $actual, $nuevo, 'completado', 'aplicado', (int)$u['id']);
+    });
+    flash('ok', $nuevo === '' ? 'Enlace de la demo eliminado.' : 'Enlace de la demo guardado.');
+    redirect('proyecto', [], 'demo');
 }
 
 function cambioCancelar(): void

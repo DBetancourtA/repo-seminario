@@ -28,8 +28,10 @@ foreach ($tecs as $t) { $porCat[$t['categoria']][] = $t; }
   </dd>
   <dt>Repositorio</dt>
   <dd><?= $p['repo_url'] ? '<a class="mono small" href="' . e($p['repo_url']) . '" target="_blank" rel="noopener">' . e($p['repo_url']) . '</a>' : '<span class="muted">No indicado.</span>' ?></dd>
+  <?php if (array_key_exists('demo_url', $p)): ?>
   <dt>Demo</dt>
-  <dd><?= !empty($p['demo_url']) ? '<a class="mono small" href="' . e($p['demo_url']) . '" target="_blank" rel="noopener">' . e($p['demo_url']) . '</a>' : '<span class="muted">No indicada.</span>' ?></dd>
+  <dd><?= $p['demo_url'] ? '<a class="mono small" href="' . e($p['demo_url']) . '" target="_blank" rel="noopener">' . e($p['demo_url']) . '</a>' : '<span class="muted">Aún no publicada.</span>' ?></dd>
+  <?php endif; ?>
   <dt>Capturas</dt>
   <dd>
     <?php if ($capturas): ?>

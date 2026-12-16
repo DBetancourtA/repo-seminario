@@ -197,7 +197,7 @@ function convocatoriaForm(): void
         'periodo'       => input('periodo'),
         'carrera'       => input('carrera'),
         'fecha_inicio'  => input('fecha_inicio'),
-        'semanas'       => input_int('semanas', 12),
+        'semanas'       => input_int('semanas', 8),
         'dias_clase'    => implode(',', array_map('intval', (array)($_POST['dias'] ?? []))),
         'hora_inicio'   => input('hora_inicio'),
         'hora_fin'      => input('hora_fin'),
@@ -218,6 +218,12 @@ function convocatoriaForm(): void
     if ($d['ventana_horas'] < 0 || $d['ventana_horas'] > 720) $err['ventana_horas'] = 'Entre 0 y 720 horas.';
     if ($d['semana_congelamiento'] < 0 || $d['semana_congelamiento'] > $d['semanas']) $err['semana_congelamiento'] = 'Entre 0 (nunca) y el número de semanas.';
     if (!in_array($d['estado'], ['borrador', 'abierta', 'en_curso', 'cerrada'], true)) $d['estado'] = 'abierta';
+    if ($c && $d['semanas'] < (int)$c['semanas'] && !isset($err['semanas'])) {
+        $conAvances = (int) DB::value('SELECT COUNT(*) FROM avances a JOIN sesiones s ON s.id = a.sesion_id WHERE s.convocatoria_id = ? AND s.semana > ?', [$c['id'], $d['semanas']]);
+        if ($conAvances > 0) {
+            $err['semanas'] = "Hay $conAvances avance(s) registrados después de la semana {$d['semanas']}; no se puede reducir tanto.";
+        }
+    }
 
     if ($err) {
         set_errors($err);
@@ -228,10 +234,15 @@ function convocatoriaForm(): void
     $cid = DB::tx(function () use ($c, $d, $bloqueado) {
         if ($c) {
             if ($bloqueado) {
+                // Con avances registrados se conservan las clases: solo se agregan o quitan semanas al final.
                 DB::run(
-                    'UPDATE convocatorias SET nombre=?, periodo=?, carrera=?, hora_inicio=?, hora_fin=?, ventana_horas=?, semana_congelamiento=?, estado=? WHERE id=?',
-                    [$d['nombre'], $d['periodo'], $d['carrera'], $d['hora_inicio'], $d['hora_fin'], $d['ventana_horas'], $d['semana_congelamiento'], $d['estado'], $c['id']]
+                    'UPDATE convocatorias SET nombre=?, periodo=?, carrera=?, semanas=?, hora_inicio=?, hora_fin=?, ventana_horas=?, semana_congelamiento=?, estado=? WHERE id=?',
+                    [$d['nombre'], $d['periodo'], $d['carrera'], $d['semanas'], $d['hora_inicio'], $d['hora_fin'], $d['ventana_horas'], $d['semana_congelamiento'], $d['estado'], $c['id']]
                 );
+                if ((int)$c['semanas'] !== $d['semanas']) {
+                    Calendar::ajustarSemanas((int)$c['id'], (int)$c['semanas'], $d['semanas']);
+                    Entregables::reprogramar(['id' => $c['id'], 'semanas' => $d['semanas']]);
+                }
                 return (int)$c['id'];
             }
             $recalc = $c['fecha_inicio'] !== $d['fecha_inicio'] || (int)$c['semanas'] !== $d['semanas'] || $c['dias_clase'] !== $d['dias_clase'];
@@ -241,6 +252,9 @@ function convocatoriaForm(): void
             );
             if ($recalc) {
                 Calendar::rebuild((int)$c['id']);
+            }
+            if ((int)$c['semanas'] !== $d['semanas']) {
+                Entregables::reprogramar(['id' => $c['id'], 'semanas' => $d['semanas']]);
             }
             return (int)$c['id'];
         }
@@ -571,7 +585,7 @@ function exportar(): void
         abort(404);
     }
     $rows = DB::all(
-        "SELECT p.id, u.apellidos, u.nombres, u.cedula, u.email, u.telefono, p.titulo, p.estado, p.repo_url, p.demo_url,
+        "SELECT p.id, u.apellidos, u.nombres, u.cedula, u.email, u.telefono, p.titulo, p.estado, p.repo_url, " . (Cambios::demoDisponible() ? 'p.demo_url' : 'NULL AS demo_url') . ",
                 (SELECT COUNT(*) FROM avances a WHERE a.proyecto_id = p.id) avances,
                 (SELECT COUNT(*) FROM avances a WHERE a.proyecto_id = p.id AND a.tardio = 1) tardios
          FROM proyectos p JOIN users u ON u.id = p.user_id WHERE p.convocatoria_id = ? ORDER BY u.apellidos",
@@ -612,6 +626,9 @@ function proyectoEditar(): void
     }
     $pid = (int)$p['id'];
     $campos = array_merge(array_keys(Cambios::CAMPOS_ESTUDIANTE), array_keys(Cambios::CAMPOS_PROYECTO));
+    if (Cambios::demoDisponible()) {
+        $campos[] = 'demo_url';
+    }
 
     if (!is_post()) {
         $valores = [];

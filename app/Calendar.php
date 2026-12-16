@@ -36,6 +36,24 @@ final class Calendar
         }
     }
 
+    /**
+     * Cambia el número de semanas conservando las sesiones existentes (y sus avances).
+     * Al reducir, borra solo las semanas sobrantes; al ampliar, agrega las nuevas.
+     */
+    public static function ajustarSemanas(int $convId, int $antes, int $despues): void
+    {
+        if ($despues < $antes) {
+            DB::run('DELETE FROM sesiones WHERE convocatoria_id = ? AND semana > ?', [$convId, $despues]);
+            return;
+        }
+        $conv = DB::one('SELECT * FROM convocatorias WHERE id = ?', [$convId]);
+        foreach (self::generate($conv) as $s) {
+            if ($s['semana'] > $antes) {
+                DB::run('INSERT INTO sesiones (convocatoria_id, semana, numero, fecha) VALUES (?,?,?,?)', [$convId, $s['semana'], $s['numero'], $s['fecha']]);
+            }
+        }
+    }
+
     /** Sesiones agrupadas por semana. */
     public static function weeks(int $convId): array
     {
